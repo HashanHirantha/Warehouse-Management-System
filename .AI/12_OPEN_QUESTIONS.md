@@ -19,6 +19,7 @@
 12. Floor dimensions, aisles, racks (yes/no, how many levels)? A photo/drawing/CAD of the store (to trace in the Layout Designer)?
 12a. Who designs and publishes the layout: Admin only, or Supervisors too?
 12b. Are block letters/row/column numbers already painted on the floor, or will we add signage?
+12c. How many **unload bays** (inbound from production/trucks) and **load bays** (outbound containers) does each store currently have, and can any bay serve both roles?
 13. Standard pallet size (1200×1000 / 1200×800)? Max stack height? Floor stacking of 2 pallets?
 14. Which overflow/temporary areas exist today (other buildings, corridors)?
 15. Approximate counts: number of pallets, active containers, clients, countries, SKUs.

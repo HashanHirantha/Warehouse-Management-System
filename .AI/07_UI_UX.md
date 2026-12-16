@@ -80,16 +80,19 @@
 │ ▭ Floor  │        CANVAS (zoom / pan / snap)      │ Block A       │
 │   block  │   [background floor-plan image]        │ Rows: 6       │
 │ ▯ Rack   │   ▭▭▭▭▭▭   ▭▭▭▭▭▭                    │ Cols: 10      │
-│ ▢ Staging│   ▭▭▭▭▭▭   ▭▭▭▭▭▭                    │ Levels: 2     │
-│ ▢ Overflow│  ════ path ════                       │ Slot 1.2×1.0m │
-│ ─ Wall   │                                        │ Numbering:    │
-│ ● Pillar │                                        │  A-RR-CC, L→R │
-│ ⎔ Door   │                                        │ Zone: General │
-│ ═ Path   │                         [mini-map]     │ Rotation: 0°  │
-│ ▧ No-go  │                                        │ 120 slots     │
+│ ▢ Receive│   ▭▭▭▭▭▭   ▭▭▭▭▭▭                    │ Levels: 2     │
+│ ▢ Staging│  ════ path ════                       │ Slot 1.2×1.0m │
+│ ▢ Overflow│                                      │ Numbering:    │
+│ ⛟ Unload/│                                      │  A-RR-CC, L→R │
+│   LoadBay│                                      │ Zone: General │
+│ ─ Wall   │                                      │ Rotation: 0°  │
+│ ● Pillar │                                      │ 120 slots     │
+│ ═ Path   │                         [mini-map]   │ (or Bay props │
+│ ▧ No-go  │                                      │  when bay sel)│
 └──────────┴──────────────────────────────────────────┴────────────────┘
 ```
 - Drag from the palette, then edit in the properties panel. Double-click a block to edit single slots (block/unblock, rename, capacity).
+- Selecting an **Unload / Load Bay** switches the right panel to **Bay Properties**: Bay Code, Role (`Unload` / `Load` / `Both`), Wall Edge / Angle, Width (m), Access Type (Production Forklift / Truck / 20ft / 40ft Container / Ramp), Linked Buffer (`RCV-1` / `STG-1`), and Status (`Active` / `Maintenance` / `Blocked`).
 - "Zone paint" mode: pick a zone colour and drag across slots.
 - Desktop only (mouse + keyboard). Phones get a read-only map.
 

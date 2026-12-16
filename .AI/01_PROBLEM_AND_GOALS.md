@@ -16,7 +16,7 @@
 4. There is **no reliable stock figure** per client/container/product/location, so loading teams search by hand. That costs time and leads to wrong or short loading.
 
 ## 3. Proposed solution (from the client brief)
-1. An Admin/Supervisor **designs the store manually** in a visual **Layout Designer** (floor blocks of rows × columns, racks, doors, forklift paths, and overflow areas). The layout is re-configurable with version history.
+1. An Admin/Supervisor **designs the store manually** in a visual **Layout Designer** (floor blocks of rows × columns, racks, **customizable unload/load bays**, receiving/staging buffers, forklift paths, and overflow areas). The layout is re-configurable per warehouse with version history.
 2. Run a **stock count**: pick the slot on the designed map (no location scanning), scan the carton barcode and pallet label, enter quantity, all **per client/container**.
 3. **Multiple supervisors/counters** work at the same time and the **web dashboard updates live**.
 4. After the count, **re-arrange pallets country-wise** (and client/container-wise).
@@ -34,7 +34,7 @@
 
 ## 5. Scope
 ### In scope (MVP → Phase 2)
-- **Visual Warehouse Layout Designer** (blocks, racks, doors, paths, overflow areas, auto-generated pallet-slot grid, draft/publish versions)
+- **Visual Warehouse Layout Designer** (blocks, racks, **customizable unload/load bays**, receiving/staging buffers, paths, overflow areas, auto-generated pallet-slot grid, draft/publish versions)
 - Master data: products, clients, countries, containers/jobs (import from the production system or CSV)
 - Stock count sessions with multiple concurrent users and live dashboard
 - Pallet identity (LPN), mixed-pallet support
@@ -45,7 +45,7 @@
 ### Later
 - Integration with the Loading System (pick lists, auto-deduct on loading)
 - FEFO / best-before alerts
-- Putaway optimization (travel distance, door proximity), warehouse map analytics
+- Putaway optimization (travel distance, unload/load bay proximity), warehouse map analytics
 - Native app, if the PWA is not enough
 
 ### Out of scope

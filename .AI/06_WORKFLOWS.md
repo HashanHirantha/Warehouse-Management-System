@@ -3,7 +3,7 @@
 ## 1. Initial stock count (MVP – the first priority)
 
 ### 1.1 Preparation (Admin/Supervisor)
-1. **Design the store in the Layout Designer** (blocks, rows × columns, doors, paths, overflow areas) and **publish** it. See [05](05_LOCATION_GRID_DESIGN.md).
+1. **Design the store in the Layout Designer** (blocks, rows × columns, **customizable unload/load bays**, receiving/staging buffers, paths, overflow areas) and **publish** it. See [05](05_LOCATION_GRID_DESIGN.md).
 2. Mark block names and row/column numbers on the floor or walls (signage sheet from the designer).
 3. Import master data: products and barcodes, clients, containers/jobs (from the production/loading system or Excel).
 4. Pre-print a roll of **pallet LPN stickers** (`P-000001…`).
@@ -58,8 +58,8 @@ flowchart TD
 5. The dashboard shows "% pallets in correct zone".
 
 ## 3. Daily operations (Phase 2+)
-### 3.1 Receipt / putaway (from production) with smart allocation
-Scan new pallet (FG QR/LPN) → the **allocation engine** suggests the top 3 slots → operator picks one (or overrides with a reason) → confirms on the map → stored. The slot is reserved during the move so two people can't take it.
+### 3.1 Receipt / putaway (from production or unload bay) with smart allocation
+Select the **Unload Bay** (e.g., `UNLOAD-U1`, auto-remembered per device/shift) → scan new pallet (FG QR/LPN) → optionally hold briefly in the bay's linked receiving buffer (`RCV-1`), or let the **allocation engine** suggest the top 3 storage slots → operator picks one (or overrides with a reason) → confirms on the map → stored. The slot is reserved during the move so two people can't take it.
 
 Rule-based scoring (weights editable in `allocation_rule`, no AI needed):
 ```
@@ -68,7 +68,9 @@ score(slot) = 40 × [slot.zone.country == pallet.country]
             + 25 × [neighbour/same block holds same client]
             + 20 × [holds same container (Cont#)]
             + 10 × [holds same job]
-            + proximity(slot, related pallets) + nearDoor(slot, container due soon)
+            + proximity(slot, related pallets)
+            + nearLoadBay(slot, container due soon)
+            + nearUnloadBay(slot, arrival bay)
 return top N by score (with reasons shown in the UI)
 ```
 If there's no slot in the country zone, suggest overflow, then other warehouses.
@@ -80,8 +82,9 @@ Scan pallet → pick the new slot on the map (or type the code). Moving a whole 
 Scan source pallet → choose line and qty → scan or create target LPN.
 
 ### 3.4 Dispatch / loading (integration with the Loading System)
-- For container `RU16-19-26`, the WMS shows a **pick list** with locations sorted by walk path (and FEFO by best-before).
-- When pallets go to the dispatch lane, or the Loader Dashboard confirms loading, the WMS posts `DISPATCH` movements and frees the locations.
+- Supervisor assigns container `RU16-19-26` to an active **Load Bay** (e.g., `LOAD-L1`, linked staging `STG-1`).
+- The WMS shows a **pick list** with locations sorted by walk path toward that bay (and FEFO by best-before).
+- When pallets move to the load bay's staging lane, or the Loader Dashboard confirms loading, the WMS posts `DISPATCH` movements and frees the locations.
 
 ### 3.5 Cycle counts
 Weekly random or ABC cycle counts per zone, using the same counting flow with type `CYCLE`.
