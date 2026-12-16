@@ -49,7 +49,7 @@ RU16-19-26   48     70290-01    98
 ## 2. Identification model (what each scan gives us)
 | Need | Source | Capture method |
 |------|--------|----------------|
-| Location | **New QR location label** (ours) | Camera/scanner – 1 scan |
+| Location | **Admin-designed layout** (no location scanning) | Tap the slot on the map / Block→Row→Col picker / Next slot |
 | Product (SKU) | ITF-14 carton barcode → product master | Camera/scanner – 1 scan |
 | Client / country / container / job | FG label `Cont#`, `Job#` | OCR, new QR, or pick from list |
 | Pallet identity | FG label `Pallet No` | OCR, new QR, or our LPN sticker |
@@ -80,7 +80,7 @@ One scan captures everything. It needs a small change in the production label te
 ## 4. Barcode parsing rules (scanner service)
 | Pattern | Type | Action |
 |---------|------|--------|
-| `^LOC:` or `^[A-Z]{1,2}-\d{2}-\d{2}(-\d)?$` | Location QR | Set current location |
+| `^LOC:` | Location QR (**optional, future only**; locations are selected on the map) | Set current slot |
 | `^P-\d{6}$` / `^BWMS1\|` | WMS pallet LPN / FG QR | Load or create pallet |
 | `^\d{14}$` (valid GS1 check digit) | ITF-14 / GTIN-14 | Look up product |
 | `^\d{13}$` | EAN-13 (unit) | Look up product (unit level) |

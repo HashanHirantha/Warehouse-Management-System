@@ -8,14 +8,20 @@ Base URL: `https://wms.<domain>/api/v1`. JSON. JWT bearer auth. All write calls 
 - `POST /auth/refresh`
 
 ### Scan resolution
-- `POST /scan/resolve` `{code}` → `{type: LOCATION|PALLET|PRODUCT|FG_QR|UNKNOWN, data}` (one endpoint for every scan)
+- `POST /scan/resolve` `{code}` → `{type: PALLET|PRODUCT|FG_QR|LOCATION|UNKNOWN, data}` (one endpoint for every scan; `LOCATION` kept only for optional future QR signs)
 - `POST /ocr/fg-label` (multipart image) → `{text, fields:{palletNo, contNo, jobNo, productCode, qty}, confidence}`
 
-### Layout
-- `GET/POST/PATCH /zones`, `POST /zones/:id/generate-locations`
-- `GET /locations?zone=A&status=ACTIVE`, `PATCH /locations/:id`
-- `GET /locations/:code` (detail + current stock)
-- `POST /labels/locations` `{locationIds, format: PDF|ZPL}`; `POST /labels/pallets` `{count}`
+### Layout designer
+- `GET/POST/PATCH /warehouses`, `POST /warehouses/:id/background` (image upload + scale)
+- `GET /warehouses/:id/layouts` (versions), `POST /warehouses/:id/layouts` (new draft, copied from published)
+- `GET /layouts/:id` (all elements), `PUT /layouts/:id/elements` (bulk save from canvas, optimistic `revision` check)
+- `POST /layouts/:id/preview-codes` (numbering preview), `POST /layouts/:id/validate` (overlaps, duplicates, stock in removed slots)
+- `POST /layouts/:id/publish` (creates/retires `location` rows in one transaction), `POST /layouts/:id/discard`
+- `GET /warehouses/:id/map` (published geometry + slot states, used by every map view)
+- `GET/POST/PATCH /zones`, `POST /zones/:id/assign` `{locationIds | elementKeys}`
+- `GET /locations?warehouse=&zone=&status=&q=`, `PATCH /locations/:id` (block/unblock, capacity, rename)
+- `GET /locations/:code` (detail + current stock), `GET /locations/:id/next?direction=row` ("next slot" for counting)
+- `POST /labels/signage` (optional printable block/row/column signs), `POST /labels/pallets` `{count}` (LPN stickers)
 
 ### Master data
 - `GET /products?search=`, `GET /products/by-barcode/:barcode`
@@ -34,7 +40,9 @@ Base URL: `https://wms.<domain>/api/v1`. JSON. JWT bearer auth. All write calls 
 
 ### Inventory & moves
 - `GET /stock?country=&client=&container=&product=&location=` (search / "where is")
-- `GET /pallets/:lpn`, `POST /pallets/:lpn/move` `{toLocation}`, `POST /pallets/:lpn/split`
+- `GET /pallets/:lpn`, `POST /pallets/:lpn/move` `{toLocation, reason?}`, `POST /pallets/:lpn/split`
+- `POST /allocation/suggest` `{palletId | lines}` → ranked slots with score and reasons; `GET/PUT /allocation/rules`
+- `POST /reservations` `{locationId, palletId}` (409 if already reserved), `DELETE /reservations/:id`
 - `POST /rearrange-plans` `{strategy}`, `GET /rearrange-plans/:id`, `POST /rearrange-plans/:id/release`
 - `GET /move-tasks?assignedTo=me`, `POST /move-tasks/:id/complete`
 
@@ -53,6 +61,8 @@ Clients join rooms after auth: `session:{id}`, `warehouse:{id}`, `user:{id}`.
 | `count.session.progress` | done/total, pallets, cartons | KPI cards (throttled 1 s) |
 | `stock.changed` | locationId, palletId, deltas | Map, stock explorer |
 | `task.assigned` | moveTask | Operator phone |
+| `layout.published` | warehouseId, version | All map views reload geometry |
+| `layout.draft.locked` | layoutId, user | Prevents two admins editing the same draft |
 
 - Server publishes through a **Redis adapter**, so it scales to multiple API instances.
 - Dashboard clients apply **deltas**; on reconnect they re-fetch the summary (no stale state).

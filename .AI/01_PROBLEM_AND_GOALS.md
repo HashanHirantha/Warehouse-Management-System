@@ -16,8 +16,8 @@
 4. There is **no reliable stock figure** per client/container/product/location, so loading teams search by hand. That costs time and leads to wrong or short loading.
 
 ## 3. Proposed solution (from the client brief)
-1. Split the warehouse into a **grid of pallet-sized locations** (rows × columns). The layout must be **re-configurable**, and extra/overflow areas must be supported.
-2. Run a **stock count**: scan location, scan carton barcode and label, enter quantity, all **per client/container**.
+1. An Admin/Supervisor **designs the store manually** in a visual **Layout Designer** (floor blocks of rows × columns, racks, doors, forklift paths, and overflow areas). The layout is re-configurable with version history.
+2. Run a **stock count**: pick the slot on the designed map (no location scanning), scan the carton barcode and pallet label, enter quantity, all **per client/container**.
 3. **Multiple supervisors/counters** work at the same time and the **web dashboard updates live**.
 4. After the count, **re-arrange pallets country-wise** (and client/container-wise).
 5. Keep the warehouse tidy afterwards with putaway, move and dispatch tracking.
@@ -27,25 +27,25 @@
 |------|--------------------|
 | Find any client's product fast | Search by container/client/product returns locations in < 2 s; physical find < 2 min |
 | Accurate stock | Count accuracy ≥ 99% on audited locations |
-| Fast counting | ≤ 15 s per pallet entry (scan location once, then scan pallet, confirm qty) |
+| Fast counting | ≤ 15 s per pallet entry (pick slot on map once, then scan pallet, confirm qty) |
 | Live visibility | Dashboard reflects an entry in < 2 s |
 | Easy to use | New counter trained in < 15 minutes; big buttons, few typed fields |
 | Organized storage | After re-arrangement, ≥ 90% of pallets sit in their country/client zone |
 
 ## 5. Scope
 ### In scope (MVP → Phase 2)
-- Warehouse/zone/location (grid) set-up and QR location labels
+- **Visual Warehouse Layout Designer** (blocks, racks, doors, paths, overflow areas, auto-generated pallet-slot grid, draft/publish versions)
 - Master data: products, clients, countries, containers/jobs (import from the production system or CSV)
 - Stock count sessions with multiple concurrent users and live dashboard
 - Pallet identity (LPN), mixed-pallet support
-- Search / "where is my stock"
-- Moves/relocations, country-wise re-arrangement plan
+- Search / "where is my stock" (list + interactive map)
+- Moves/relocations, smart slot allocation suggestions, and country-wise re-arrangement plan
 - Reports and Excel export
 
 ### Later
 - Integration with the Loading System (pick lists, auto-deduct on loading)
 - FEFO / best-before alerts
-- Putaway suggestions, warehouse map analytics
+- Putaway optimization (travel distance, door proximity), warehouse map analytics
 - Native app, if the PWA is not enough
 
 ### Out of scope

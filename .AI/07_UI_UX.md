@@ -15,12 +15,12 @@
 | M1 | Login | Username plus 4–6 digit PIN, device remembered |
 | M2 | Home | Big tiles: **Stock Count**, **Move**, **Find**, **Putaway** (role-based) |
 | M3 | Select session | Active sessions assigned to me |
-| M4 | Scan location | Full-screen camera viewfinder, "Scan location QR", manual code entry |
-| M5 | Location detail | Code `A-03-07` large; pallets counted here (cards); **+ Add pallet**; **Mark done / Empty** |
+| M4 | Select slot | Assigned block opens zoomed in on the **map**; tap a slot, or use the **Block → Row → Column** big-button picker, type a code, or pick from recent. Big **Next slot ▶** button |
+| M5 | Slot detail | Code `A-03-07` large with a mini-map highlight; pallets counted here (cards); **+ Add pallet**; **Mark done / Empty** (auto-advances to next slot) |
 | M6 | Pallet capture | Step chips: LPN → FG label (QR / 📷 OCR / manual) → Carton barcode |
 | M7 | Confirm lines | Product name and code, container + country flag, job, qty stepper, lot/BB (optional), **+ Add line** (mixed), **SAVE** |
 | M8 | Find | Search box with results list and mini-map |
-| M9 | Move task | Shows "Take P-000123 from A-03-07 → C-01-02"; scan to confirm |
+| M9 | Move task | Shows "Take P-000123 from A-03-07 → C-01-02" with both slots highlighted on the map; confirm the target by tap |
 
 ### M7 wireframe
 ```
@@ -48,7 +48,7 @@
 | D3 | Warehouse map | Color modes (country/client/fill/expiry/mixed); click cell for detail drawer |
 | D4 | Count sessions | Create/assign/start/review/finalize; variance report |
 | D5 | Re-arrangement planner | Zone ↔ country allocation, plan preview (before/after), release tasks, progress |
-| D6 | Layout editor | Zones, rows/cols, block cells, print labels |
+| D6 | **Layout Designer** | Canvas editor (see §3.1 and [05](05_LOCATION_GRID_DESIGN.md)) |
 | D7 | Master data | Products/barcodes, clients, containers/jobs; import CSV/Excel; sync status |
 | D8 | Users & devices | Roles, PIN reset |
 | D9 | Audit & history | Per pallet / location / user timeline |
@@ -71,10 +71,32 @@
 ```
 - The dashboard can run on a **wall TV** in kiosk mode.
 
+### 3.1 Layout Designer (D6) layout
+```
+┌──────────────────────────────────────────────────────────────────┐
+│ FG Store · Draft v4 (based on v3)  [Undo][Redo]  [Validate] [Publish] │
+├──────────┬──────────────────────────────────────────┬────────────────┤
+│ PALETTE  │                                        │ PROPERTIES    │
+│ ▭ Floor  │        CANVAS (zoom / pan / snap)      │ Block A       │
+│   block  │   [background floor-plan image]        │ Rows: 6       │
+│ ▯ Rack   │   ▭▭▭▭▭▭   ▭▭▭▭▭▭                    │ Cols: 10      │
+│ ▢ Staging│   ▭▭▭▭▭▭   ▭▭▭▭▭▭                    │ Levels: 2     │
+│ ▢ Overflow│  ════ path ════                       │ Slot 1.2×1.0m │
+│ ─ Wall   │                                        │ Numbering:    │
+│ ● Pillar │                                        │  A-RR-CC, L→R │
+│ ⎔ Door   │                                        │ Zone: General │
+│ ═ Path   │                         [mini-map]     │ Rotation: 0°  │
+│ ▧ No-go  │                                        │ 120 slots     │
+└──────────┴──────────────────────────────────────────┴────────────────┘
+```
+- Drag from the palette, then edit in the properties panel. Double-click a block to edit single slots (block/unblock, rename, capacity).
+- "Zone paint" mode: pick a zone colour and drag across slots.
+- Desktop only (mouse + keyboard). Phones get a read-only map.
+
 ## 4. Roles
 | Role | Can do |
 |------|--------|
-| ADMIN | Everything, including layout, users, master data, finalize |
-| SUPERVISOR | Create/run sessions, review, recount, void, plan moves, reports |
+| ADMIN | Everything, including the layout designer (draft/publish), users, master data, finalize |
+| SUPERVISOR | Create/run sessions, review, recount, void, plan moves, reports; **edit layout drafts** (publishing can be limited to ADMIN by a setting) |
 | COUNTER | Count, move, find (assigned sessions only) |
 | VIEWER | Dashboards, search, reports (read-only), e.g. loading team and management |

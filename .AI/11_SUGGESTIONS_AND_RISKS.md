@@ -4,7 +4,7 @@
 1. **Put a pallet identity (LPN QR) on every pallet during the first count.** The FG label has no barcode. With our LPN sticker, the first touch is slow (OCR/manual) and every later touch is one scan.
 2. **Ask production to add a QR code to the FG label (QA/DOC/025).** It's the biggest single speed-up: one scan gives pallet no, container, job, product and qty. Payload format is in [02](02_LABEL_AND_BARCODE_ANALYSIS.md#3-strategy-for-the-text-only-fg-label-key-decision).
 3. **Pull the FG pallet list from the production system.** If we can look up `Pallet No 68134` → cont/job/product/qty, counters only type or scan the pallet number, and OCR becomes a backup.
-4. **Fix location labels physically and well.** Grid labels on the floor or on hanging signs that can be scanned from standing height. Bad location labels ruin a WMS.
+4. **Draw the layout accurately and mark the floor to match.** Locations are designed in the app, not scanned, so the floor must have clear **block letters and row/column numbers** that match the map. Otherwise counters pick the wrong slot. Walk-test after every publish.
 5. **Count by zone, one counter per location** (system lock). Run a **pilot** on one zone before the full count.
 6. **Freeze movements during the full count**, or record any movement in the system during the count. Otherwise counts drift.
 7. **Break up mixed pallets during re-arrangement.** Mixed pallets make country-wise storage and loading harder, so the planner flags them for splitting.
@@ -23,13 +23,15 @@
 | No access to production/loading data | Manual master data | Medium | CSV/Excel import fallback from day 1 |
 | Double counting / missed pallets | Wrong baseline | Medium | Location lock, FG pallet-no uniqueness check, LPN, "location done" status, recount |
 | Stock moves during count | Variance | Medium | Movement freeze or in-app moves only |
-| Grid changes break history | Confusion | Low | Layout versions, retire instead of delete |
+| Counter selects the wrong slot (no location scan) | Pallet recorded in the wrong place | Medium | Floor/wall signage matching the map, highlighted slot plus code shown big, "Next slot" sequencing, supervisor spot checks; optional QR row signs later |
+| Layout changed while counting | Confusing slots | Low | Publishing is blocked while a count session is ACTIVE (or needs an admin override) |
+| Grid changes break history | Confusion | Low | Draft/publish versions, permanent location IDs, retire instead of delete |
 | User adoption (complex UI) | Data quality drops | Medium | Scan-first UI, ≤ 3 taps, training, local language labels, pilot feedback |
 | Labels damaged/unreadable | Slow counting | Medium | Durable label material; manual code fallback; reprint button |
 | Server failure | Downtime | Low | Docker restart policies, UPS, nightly backups with tested restore |
 
 ## 3. Things deliberately kept simple in the MVP
-- No complex putaway algorithms (manual location choice first).
+- No complex putaway optimization (rule-based scoring only; manual override always allowed).
 - No ERP/accounting integration.
 - No native app.
 - Units are **cartons** only (no unit/pack-level stock).

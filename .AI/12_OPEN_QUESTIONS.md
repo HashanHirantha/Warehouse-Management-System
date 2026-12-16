@@ -16,7 +16,9 @@
 11. Should the WMS stock reduce automatically when the Loader Dashboard marks items loaded?
 
 ## Warehouse
-12. Floor dimensions, aisles, racks (yes/no, how many levels)? A photo/drawing of the store?
+12. Floor dimensions, aisles, racks (yes/no, how many levels)? A photo/drawing/CAD of the store (to trace in the Layout Designer)?
+12a. Who designs and publishes the layout: Admin only, or Supervisors too?
+12b. Are block letters/row/column numbers already painted on the floor, or will we add signage?
 13. Standard pallet size (1200×1000 / 1200×800)? Max stack height? Floor stacking of 2 pallets?
 14. Which overflow/temporary areas exist today (other buildings, corridors)?
 15. Approximate counts: number of pallets, active containers, clients, countries, SKUs.

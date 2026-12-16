@@ -41,6 +41,8 @@
 | `24792252924851` | ITF-14, valid check digit, product 70940 |
 | `20879855004112` | 14-digit loader barcode |
 | FG label OCR text (sample 01) | palletNo 68134, contNo RU16-19-26, job 48, product 70290-01, qty 98, country RU |
-| `LOC:FG1:A-03-07` | location A-03-07 |
+| `LOC:FG1:A-03-07` | location A-03-07 (optional future QR signs) |
+| Floor block `A`, rows 6, cols 10, levels 2, L→R, start 1 | 120 slots, first `A-01-01-1`, last `A-06-10-2` |
+| Snake numbering, rows 2, cols 3 | physical positions left→right: row 1 = cols 01,02,03; row 2 = cols 03,02,01 |
 | `B-BEFORE 10-10-2028 PL32425-3` | bestBefore 2028-10-10, lot PL32425-3 |
 | `10.10.2026 10.10.2030 RU150826.4` | mfg 2026-10-10, bestBefore 2030-10-10, lot RU150826.4 |

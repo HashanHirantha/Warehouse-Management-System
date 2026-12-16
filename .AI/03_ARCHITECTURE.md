@@ -13,12 +13,12 @@ flowchart LR
   subgraph Floor["Warehouse Floor"]
     P1["Counter phone / rugged Android scanner (PWA)"]
     P2["Hardware scanner (keyboard wedge / Bluetooth)"]
-    LBL["Label printer (Zebra) – location & LPN QR"]
+    LBL["Label printer (Zebra) – pallet LPN QR"]
   end
 
   subgraph Office["Office"]
     D1["Supervisor dashboard (browser / TV)"]
-    D2["Admin console"]
+    D2["Admin console + Layout Designer"]
   end
 
   subgraph Server["On-prem server (Docker)"]
@@ -57,8 +57,8 @@ flowchart LR
 ## 3. Components
 | Component | Responsibility |
 |-----------|----------------|
-| **Web PWA** | Scanner UI (camera barcode/QR), count entry, search, moves; supervisor dashboard, grid map, reports; admin set-up |
-| **API (NestJS)** | Auth/RBAC, business rules, validation, transactions, WebSocket gateway, label generation (ZPL/PDF) |
+| **Web PWA** | Scanner UI (camera barcode/QR), slot selection on the map, count entry, search, moves; supervisor dashboard, live map, reports; admin set-up and the **visual Layout Designer** (canvas) |
+| **API (NestJS)** | Auth/RBAC, business rules, validation, transactions, layout versioning/publishing, allocation engine, WebSocket gateway, label generation (ZPL/PDF) |
 | **OCR service** | `POST /ocr/fg-label` takes an image and returns text plus parsed fields with confidence |
 | **Worker** | Master-data import/sync (products, containers, jobs), Excel exports, nightly snapshots, expiry alerts |
 | **PostgreSQL** | System of record (stock, locations, counts, movements, audit) |
@@ -70,7 +70,8 @@ flowchart LR
 auth        – login (username/PIN), JWT, roles
 users       – users, devices
 masterdata  – products, barcodes, clients, countries, containers, jobs, lots
-layout      – warehouses, zones, locations (grid), layout versions
+layout      – warehouses, layout versions (draft/publish), layout elements (blocks, racks, doors, paths), slot generation, zones, locations
+allocation  – rule-based slot suggestion, slot reservations
 pallets     – LPNs, pallet lines (mixed pallets)
 counting    – count sessions, assignments, entries, recount, variance, finalize
 inventory   – stock ledger (movements) + current stock view
@@ -79,7 +80,7 @@ planning    – country-wise re-arrangement planner
 search      – "where is" queries
 reports     – exports, dashboards (aggregations)
 integration – production/loading system adapters
-labels      – QR/ZPL/PDF generation for locations and pallets
+labels      – QR/ZPL/PDF generation for pallet LPN stickers and optional floor signage
 realtime    – WebSocket gateway, event fan-out
 audit       – append-only audit log
 ```
@@ -90,7 +91,8 @@ audit       – append-only audit log
 3. **Server is authority, client is optimistic.** The PWA shows the entry right away and the server confirms. Each offline entry carries a client UUID (idempotency key), so retries never duplicate rows.
 4. **Location lock.** Only one counter at a time works a location in a count session (soft lock in Redis with a timeout). This prevents double counting.
 5. **Integrate, don't duplicate.** Product/barcode/container masters come from existing systems. The WMS owns only location and stock data.
-6. **Config over code.** Grid size, zones and country-zone mapping can be edited in the admin UI.
+6. **Config over code.** The store layout is **drawn by the admin** in the Layout Designer (not created by scanning). Zones, country allocation and allocation weights are edited in the admin UI.
+7. **Geometry ≠ location.** Drawing data (x/y/size) is versioned separately from permanent location IDs, so redesigning the floor never breaks stock history.
 
 ## 6. Deployment
 - One on-prem Linux VM or mini-server (4 vCPU, 8 GB RAM, SSD) running **Docker Compose**: `caddy`, `web`, `api`, `worker`, `ocr`, `postgres`, `redis`, `minio` (optional).
