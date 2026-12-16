@@ -65,7 +65,7 @@ BWMS1|PAL=68134|CONT=RU16-19-26|JOB=48|PRD=70290-01|QTY=98|DT=2026-12-02T18:52
 One scan captures everything. It needs a small change in the production label template.
 
 **Option B – OCR on the phone camera** *(for existing stock during the first count)*
-- On-device OCR (Google ML Kit through the browser is not available; use **Tesseract.js** or server-side **PaddleOCR**) with regex parsing:
+- OCR engine: **server-side PaddleOCR** on the LAN server (best accuracy on thermal print, works offline from the internet). Fallback: **Tesseract.js** in the browser. Use cloud OCR (Google Cloud Vision) only if internet access is allowed. Parse the text with regex:
   - `Pallet No\s*:\s*(\d+)`
   - `([A-Z]{2}\d{2}-\d{2}-\d{2})\s+(\d+)\s+(\d{5}(?:-\d{2})?)\s+(\d+)`
 - The parsed fields are always shown to the user for **confirmation**, never auto-saved.
