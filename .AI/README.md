@@ -19,8 +19,10 @@ Humans and AI coding assistants should read it before writing code.
 | 12 | [12_OPEN_QUESTIONS.md](12_OPEN_QUESTIONS.md) | Questions to confirm with Basilur before/while building |
 | 13 | [13_CODING_CONVENTIONS.md](13_CODING_CONVENTIONS.md) | Repo layout and coding rules for developers and AI assistants |
 | 14 | [14_REFERENCE_REPO_NOTES.md](14_REFERENCE_REPO_NOTES.md) | What we take from the reference concept repo (desh2001/Warehouse-Management-System) |
+| 15 | [15_UI_MOCKUPS_AND_HCI.md](15_UI_MOCKUPS_AND_HCI.md) | **UI Mockup Photos & HCI Design Guide** (4 desktop screens + 4 mobile screens in `ui-mockups/`) |
 
 `samples/` holds the reference photos of real cartons, labels and the existing Loader Dashboard.
+`ui-mockups/` holds the generated high-clarity UI mockup photos for desktop and mobile.
 
 ## One-paragraph summary
 Production already labels every carton and pallet (item code, ITF-14 barcode, Finish Good label with **Pallet No / Container# / Job# / Product / Qty**, batch and best-before labels). What's missing is **where** each pallet sits in the warehouse. We will build a **web app (PWA)**:
