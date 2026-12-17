@@ -12,7 +12,7 @@ import {
 } from '@basilur/shared';
 import { prisma } from '../../db/prisma.js';
 import { requireAuth, requireRole } from '../../middleware/auth.js';
-import { AppError, asyncHandler } from '../../middleware/errorHandler.js';
+import { AppError, asyncHandler, param } from '../../middleware/errorHandler.js';
 import { emitRealtime } from '../../realtime/socket.js';
 
 export const layoutRouter = Router();
@@ -133,8 +133,9 @@ layoutRouter.get(
   '/warehouses/:warehouseId/zones',
   requireAuth,
   asyncHandler(async (req, res) => {
+    const warehouseId = param(req, 'warehouseId');
     const zones = await prisma.zone.findMany({
-      where: { warehouseId: req.params.warehouseId, isActive: true },
+      where: { warehouseId, isActive: true },
       orderBy: { code: 'asc' },
     });
     res.json({ zones });
@@ -158,8 +159,9 @@ layoutRouter.get(
   '/warehouses/:warehouseId/layouts',
   requireAuth,
   asyncHandler(async (req, res) => {
+    const warehouseId = param(req, 'warehouseId');
     const versions = await prisma.layoutVersion.findMany({
-      where: { warehouseId: req.params.warehouseId },
+      where: { warehouseId },
       orderBy: { versionNo: 'desc' },
       include: { _count: { select: { elements: true } } },
     });
@@ -172,7 +174,7 @@ layoutRouter.post(
   requireAuth,
   requireRole('ADMIN', 'SUPERVISOR'),
   asyncHandler(async (req, res) => {
-    const { warehouseId } = req.params;
+    const warehouseId = param(req, 'warehouseId');
     // Reuse existing DRAFT if one already exists
     const existingDraft = await prisma.layoutVersion.findFirst({
       where: { warehouseId, status: 'DRAFT' },
@@ -236,7 +238,7 @@ layoutRouter.get(
   requireAuth,
   asyncHandler(async (req, res) => {
     const layout = await prisma.layoutVersion.findUnique({
-      where: { id: req.params.layoutId },
+      where: { id: param(req, 'layoutId') },
       include: { elements: true, warehouse: true },
     });
     if (!layout) throw new AppError(404, 'Layout version not found', 'NOT_FOUND');
@@ -255,7 +257,7 @@ layoutRouter.put(
   requireRole('ADMIN', 'SUPERVISOR'),
   asyncHandler(async (req, res) => {
     const body = saveLayoutElementsSchema.parse(req.body);
-    const layout = await prisma.layoutVersion.findUnique({ where: { id: req.params.layoutId } });
+    const layout = await prisma.layoutVersion.findUnique({ where: { id: param(req, 'layoutId') } });
     if (!layout) throw new AppError(404, 'Layout not found', 'NOT_FOUND');
     if (layout.status !== 'DRAFT') {
       throw new AppError(409, 'Only DRAFT layouts can be edited. Create a new draft first.', 'NOT_DRAFT');
@@ -328,7 +330,7 @@ layoutRouter.post(
   requireAuth,
   asyncHandler(async (req, res) => {
     const layout = await prisma.layoutVersion.findUnique({
-      where: { id: req.params.layoutId },
+      where: { id: param(req, 'layoutId') },
       include: { elements: true },
     });
     if (!layout) throw new AppError(404, 'Layout not found', 'NOT_FOUND');
@@ -360,7 +362,7 @@ layoutRouter.post(
   requireRole('ADMIN', 'SUPERVISOR'),
   asyncHandler(async (req, res) => {
     const layout = await prisma.layoutVersion.findUnique({
-      where: { id: req.params.layoutId },
+      where: { id: param(req, 'layoutId') },
       include: { elements: true },
     });
     if (!layout) throw new AppError(404, 'Layout not found', 'NOT_FOUND');
@@ -537,7 +539,7 @@ layoutRouter.get(
   requireAuth,
   asyncHandler(async (req, res) => {
     const bays = await prisma.dockBay.findMany({
-      where: { warehouseId: req.params.warehouseId, status: { not: 'RETIRED' } },
+      where: { warehouseId: param(req, 'warehouseId'), status: { not: 'RETIRED' } },
       include: {
         currentContainerOrder: {
           include: { client: true, country: true },
@@ -556,7 +558,7 @@ layoutRouter.patch(
   asyncHandler(async (req, res) => {
     const body = updateBaySchema.parse(req.body);
     const updated = await prisma.dockBay.update({
-      where: { id: req.params.bayId },
+      where: { id: param(req, 'bayId') },
       data: body,
       include: { currentContainerOrder: true },
     });
@@ -581,7 +583,7 @@ layoutRouter.get(
   '/warehouses/:warehouseId/map',
   requireAuth,
   asyncHandler(async (req, res) => {
-    const { warehouseId } = req.params;
+    const warehouseId = param(req, 'warehouseId');
     const sessionId = typeof req.query.sessionId === 'string' ? req.query.sessionId : undefined;
 
     const warehouse = await prisma.warehouse.findUnique({ where: { id: warehouseId } });
@@ -706,7 +708,7 @@ layoutRouter.patch(
   asyncHandler(async (req, res) => {
     const body = updateLocationSchema.parse(req.body);
     const updated = await prisma.location.update({
-      where: { id: req.params.locationId },
+      where: { id: param(req, 'locationId') },
       data: body,
     });
     res.json({ location: updated });
@@ -717,7 +719,7 @@ layoutRouter.get(
   '/locations/:locationId/next',
   requireAuth,
   asyncHandler(async (req, res) => {
-    const current = await prisma.location.findUnique({ where: { id: req.params.locationId } });
+    const current = await prisma.location.findUnique({ where: { id: param(req, 'locationId') } });
     if (!current) throw new AppError(404, 'Location not found', 'NOT_FOUND');
 
     const blockLocs = await prisma.location.findMany({

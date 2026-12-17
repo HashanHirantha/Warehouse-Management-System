@@ -9,7 +9,7 @@ import {
 } from '@basilur/shared';
 import { prisma } from '../../db/prisma.js';
 import { requireAuth, requireRole } from '../../middleware/auth.js';
-import { AppError, asyncHandler } from '../../middleware/errorHandler.js';
+import { AppError, asyncHandler, param } from '../../middleware/errorHandler.js';
 import { emitRealtime } from '../../realtime/socket.js';
 
 export const planningRouter = Router();
@@ -170,9 +170,10 @@ planningRouter.get(
   '/rearrange/preview/:warehouseId',
   requireAuth,
   asyncHandler(async (req, res) => {
-    const plan = await computePlanForWarehouse(req.params.warehouseId);
+    const warehouseId = param(req, 'warehouseId');
+    const plan = await computePlanForWarehouse(warehouseId);
     const activeReleased = await prisma.rearrangePlan.findFirst({
-      where: { warehouseId: req.params.warehouseId, status: 'RELEASED' },
+      where: { warehouseId, status: 'RELEASED' },
       include: {
         tasks: {
           include: { pallet: { include: { lines: { include: { containerOrder: true, product: true } } } } },
@@ -190,7 +191,7 @@ planningRouter.post(
   requireAuth,
   requireRole('ADMIN', 'SUPERVISOR'),
   asyncHandler(async (req, res) => {
-    const { warehouseId } = req.params;
+    const warehouseId = param(req, 'warehouseId');
     const plan = await computePlanForWarehouse(warehouseId);
 
     const created = await prisma.$transaction(async (tx) => {
@@ -239,7 +240,7 @@ planningRouter.post(
   requireAuth,
   asyncHandler(async (req, res) => {
     const task = await prisma.moveTask.findUnique({
-      where: { id: req.params.taskId },
+      where: { id: param(req, 'taskId') },
       include: { pallet: { include: { lines: true } }, plan: true },
     });
     if (!task) throw new AppError(404, 'Move task not found', 'NOT_FOUND');

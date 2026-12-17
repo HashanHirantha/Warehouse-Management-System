@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { movePalletSchema, REALTIME_EVENTS, splitPalletSchema } from '@basilur/shared';
 import { prisma } from '../../db/prisma.js';
 import { requireAuth } from '../../middleware/auth.js';
-import { AppError, asyncHandler } from '../../middleware/errorHandler.js';
+import { AppError, asyncHandler, param } from '../../middleware/errorHandler.js';
 import { emitRealtime } from '../../realtime/socket.js';
 
 export const inventoryRouter = Router();
@@ -95,7 +95,7 @@ inventoryRouter.post(
   asyncHandler(async (req, res) => {
     const body = movePalletSchema.parse(req.body);
     const pallet = await prisma.pallet.findUnique({
-      where: { id: req.params.palletId },
+      where: { id: param(req, 'palletId') },
       include: { location: true, lines: true },
     });
     if (!pallet) throw new AppError(404, 'Pallet not found', 'NOT_FOUND');
@@ -148,7 +148,7 @@ inventoryRouter.post(
   asyncHandler(async (req, res) => {
     const body = splitPalletSchema.parse(req.body);
     const pallet = await prisma.pallet.findUnique({
-      where: { id: req.params.palletId },
+      where: { id: param(req, 'palletId') },
       include: { lines: true, location: true },
     });
     if (!pallet) throw new AppError(404, 'Pallet not found', 'NOT_FOUND');
@@ -236,7 +236,7 @@ inventoryRouter.get(
   requireAuth,
   asyncHandler(async (req, res) => {
     const pallet = await prisma.pallet.findUnique({
-      where: { id: req.params.palletId },
+      where: { id: param(req, 'palletId') },
       include: { lines: { select: { id: true } } },
     });
     if (!pallet) throw new AppError(404, 'Pallet not found', 'NOT_FOUND');

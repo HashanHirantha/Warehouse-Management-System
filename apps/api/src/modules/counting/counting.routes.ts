@@ -8,7 +8,7 @@ import {
 } from '@basilur/shared';
 import { prisma } from '../../db/prisma.js';
 import { requireAuth, requireRole } from '../../middleware/auth.js';
-import { AppError, asyncHandler } from '../../middleware/errorHandler.js';
+import { AppError, asyncHandler, param } from '../../middleware/errorHandler.js';
 import { emitRealtime } from '../../realtime/socket.js';
 
 export const countingRouter = Router();
@@ -71,7 +71,7 @@ countingRouter.get(
   '/count-sessions/:sessionId/summary',
   requireAuth,
   asyncHandler(async (req, res) => {
-    const { sessionId } = req.params;
+    const sessionId = param(req, 'sessionId');
     const session = await prisma.countSession.findUnique({
       where: { id: sessionId },
       include: { warehouse: true },
@@ -248,7 +248,8 @@ countingRouter.post(
   '/count-sessions/:sessionId/locations/:locationId/status',
   requireAuth,
   asyncHandler(async (req, res) => {
-    const { sessionId, locationId } = req.params;
+    const sessionId = param(req, 'sessionId');
+    const locationId = param(req, 'locationId');
     const { status } = updateCountLocationStatusSchema.parse(req.body);
     const user = req.user!;
 
@@ -311,7 +312,7 @@ countingRouter.post(
   '/count-sessions/:sessionId/entries',
   requireAuth,
   asyncHandler(async (req, res) => {
-    const { sessionId } = req.params;
+    const sessionId = param(req, 'sessionId');
     const body = createCountEntrySchema.parse(req.body);
     const user = req.user!;
 
@@ -484,7 +485,7 @@ countingRouter.post(
   asyncHandler(async (req, res) => {
     const reason = typeof req.body?.reason === 'string' ? req.body.reason : 'Supervisor void';
     const updated = await prisma.countEntry.update({
-      where: { id: req.params.entryId },
+      where: { id: param(req, 'entryId') },
       data: { voidedAt: new Date(), voidReason: reason },
     });
     emitRealtime(REALTIME_EVENTS.COUNT_ENTRY_VOIDED, { entryId: updated.id, reason });
