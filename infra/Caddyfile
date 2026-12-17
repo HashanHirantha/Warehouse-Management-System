@@ -1,0 +1,16 @@
+# On-prem LAN HTTPS reverse proxy (required by mobile browsers for getUserMedia camera scanning)
+wms.basilur.local {
+  tls internal
+
+  handle /api/* {
+    reverse_proxy host.docker.internal:4000
+  }
+
+  handle /socket.io/* {
+    reverse_proxy host.docker.internal:4000
+  }
+
+  handle {
+    reverse_proxy host.docker.internal:5173
+  }
+}

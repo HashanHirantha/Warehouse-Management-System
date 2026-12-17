@@ -1,0 +1,434 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// SQLite is configured by default for instant zero-config local Windows/Node development.
+// For on-prem production with PostgreSQL (infra/docker-compose.yml), change provider to "postgresql".
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  fullName     String
+  pinHash      String
+  role         String   @default("COUNTER") // ADMIN | SUPERVISOR | COUNTER | VIEWER
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  countEntries CountEntry[]
+  movements    StockMovement[]
+  auditLogs    AuditLog[]
+}
+
+model Warehouse {
+  id              String   @id @default(cuid())
+  code            String   @unique
+  name            String
+  address         String   @default("")
+  widthM          Float    @default(40)
+  lengthM         Float    @default(28)
+  defaultPalletWM Float    @default(1.2)
+  defaultPalletLM Float    @default(1.0)
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  layoutVersions  LayoutVersion[]
+  zones           Zone[]
+  locations       Location[]
+  dockBays        DockBay[]
+  countSessions   CountSession[]
+  allocationRules AllocationRule[]
+  rearrangePlans  RearrangePlan[]
+}
+
+model LayoutVersion {
+  id          String    @id @default(cuid())
+  warehouseId String
+  versionNo   Int
+  status      String    @default("DRAFT") // DRAFT | PUBLISHED | ARCHIVED
+  revision    Int       @default(1)
+  notes       String    @default("")
+  createdById String?
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  warehouse Warehouse       @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  elements  LayoutElement[]
+
+  @@unique([warehouseId, versionNo])
+}
+
+model LayoutElement {
+  id              String   @id @default(cuid())
+  layoutVersionId String
+  stableKey       String
+  type            String   // FLOOR_BLOCK | RACK | STAGING | OVERFLOW | QUARANTINE | DOCK_BAY | WALL | PILLAR | DOOR | PATH | WALKWAY | OFFICE | RESTRICTED | LABEL
+  name            String
+  prefix          String   @default("")
+  x               Float
+  y               Float
+  width           Float
+  height          Float
+  rotation        Float    @default(0)
+  isStorage       Boolean  @default(false)
+  configJson      String   @default("{}")
+  styleJson       String   @default("{}")
+
+  layoutVersion LayoutVersion @relation(fields: [layoutVersionId], references: [id], onDelete: Cascade)
+
+  @@unique([layoutVersionId, stableKey])
+}
+
+model DockBay {
+  id                      String   @id @default(cuid())
+  warehouseId             String
+  elementStableKey        String
+  code                    String
+  name                    String
+  wallEdge                String   @default("N") // N | S | E | W | INTERIOR
+  widthM                  Float    @default(4.5)
+  linkedStagingElementKey String?
+  status                  String   @default("ACTIVE") // ACTIVE | BUSY | MAINTENANCE | BLOCKED | RETIRED
+  currentActivity         String   @default("IDLE") // IDLE | RECEIVING | SENDING
+  currentContainerOrderId String?
+  firstVersion            Int      @default(1)
+  lastVersion             Int?
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  warehouse             Warehouse       @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  currentContainerOrder ContainerOrder? @relation(fields: [currentContainerOrderId], references: [id], onDelete: SetNull)
+
+  @@unique([warehouseId, elementStableKey])
+}
+
+model Zone {
+  id          String   @id @default(cuid())
+  warehouseId String
+  code        String
+  name        String
+  color       String   @default("#10B981")
+  purpose     String   @default("COUNTRY") // COUNTRY | CLIENT | CONTAINER | GENERAL | QUARANTINE
+  countryIso2 String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  warehouse Warehouse  @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  locations Location[]
+
+  @@unique([warehouseId, code])
+}
+
+model Location {
+  id               String   @id @default(cuid())
+  warehouseId      String
+  elementStableKey String
+  zoneId           String?
+  code             String
+  row              Int      @default(1)
+  col              Int      @default(1)
+  level            Int      @default(1)
+  type             String   @default("NORMAL") // NORMAL | STAGING | OVERFLOW | QUARANTINE | DISPATCH
+  capacityPallets  Int      @default(1)
+  status           String   @default("ACTIVE") // ACTIVE | BLOCKED | RETIRED
+  x                Float    @default(0)
+  y                Float    @default(0)
+  w                Float    @default(1.2)
+  h                Float    @default(1.0)
+  firstVersion     Int      @default(1)
+  lastVersion      Int?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  warehouse           Warehouse             @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  zone                Zone?                 @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  pallets             Pallet[]
+  reservations        SlotReservation[]
+  countStatuses       CountLocationStatus[]
+  countEntries        CountEntry[]
+  movementsFrom       StockMovement[]       @relation("MoveFromLocation")
+  movementsTo         StockMovement[]       @relation("MoveToLocation")
+
+  @@unique([warehouseId, code])
+}
+
+model Country {
+  iso2  String @id
+  name  String
+  color String @default("#10B981")
+
+  clients         Client[]
+  containerOrders ContainerOrder[]
+}
+
+model Client {
+  id          String  @id @default(cuid())
+  code        String  @unique
+  name        String
+  countryIso2 String
+  externalRef String?
+
+  country         Country          @relation(fields: [countryIso2], references: [iso2])
+  containerOrders ContainerOrder[]
+}
+
+model ContainerOrder {
+  id          String    @id @default(cuid())
+  contNo      String    @unique
+  clientId    String
+  countryIso2 String
+  dueDate     DateTime?
+  status      String    @default("OPEN") // OPEN | LOADING | SHIPPED
+  createdAt   DateTime  @default(now())
+
+  client      Client       @relation(fields: [clientId], references: [id])
+  country     Country      @relation(fields: [countryIso2], references: [iso2])
+  jobs        Job[]
+  palletLines PalletLine[]
+  dockBays    DockBay[]
+}
+
+model Job {
+  id               String @id @default(cuid())
+  jobNo            String
+  containerOrderId String
+  productId        String
+  plannedQty       Int    @default(0)
+
+  containerOrder ContainerOrder @relation(fields: [containerOrderId], references: [id], onDelete: Cascade)
+  product        Product        @relation(fields: [productId], references: [id])
+
+  @@unique([containerOrderId, jobNo, productId])
+}
+
+model Product {
+  id               String   @id @default(cuid())
+  itemCode         String   @unique
+  loaderCode       String?  @unique
+  description      String
+  range            String   @default("")
+  packConfig       String   @default("")
+  netWtKg          Float    @default(0)
+  grossWtKg        Float    @default(0)
+  cartonsPerPallet Int      @default(80)
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+
+  barcodes    ProductBarcode[]
+  jobs        Job[]
+  lots        Lot[]
+  palletLines PalletLine[]
+}
+
+model ProductBarcode {
+  id        String @id @default(cuid())
+  productId String
+  barcode   String @unique
+  type      String @default("ITF14") // ITF14 | EAN13 | QR | CODE128
+  level     String @default("CARTON") // CARTON | UNIT
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Lot {
+  id         String    @id @default(cuid())
+  productId  String
+  lotCode    String
+  mfgDate    DateTime?
+  bestBefore DateTime?
+
+  product     Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  palletLines PalletLine[]
+
+  @@unique([productId, lotCode])
+}
+
+model Pallet {
+  id          String   @id @default(cuid())
+  lpn         String   @unique
+  fgPalletNo  String?
+  locationId  String?
+  status      String   @default("STORED") // EXPECTED | RECEIVED | STORED | RESERVED | STAGED | LOADED | DISPATCHED | EMPTY | QUARANTINE
+  isMixed     Boolean  @default(false)
+  createdFrom String   @default("COUNT") // COUNT | RECEIPT | IMPORT | SPLIT
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  location     Location?         @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  lines        PalletLine[]
+  countEntries CountEntry[]
+  reservations SlotReservation[]
+  moveTasks    MoveTask[]
+}
+
+model PalletLine {
+  id               String  @id @default(cuid())
+  palletId         String
+  productId        String
+  containerOrderId String?
+  jobNo            String?
+  lotId            String?
+  qtyCartons       Int
+  uom              String  @default("CARTON")
+
+  pallet         Pallet          @relation(fields: [palletId], references: [id], onDelete: Cascade)
+  product        Product         @relation(fields: [productId], references: [id])
+  containerOrder ContainerOrder? @relation(fields: [containerOrderId], references: [id], onDelete: SetNull)
+  lot            Lot?            @relation(fields: [lotId], references: [id], onDelete: SetNull)
+  movements      StockMovement[]
+}
+
+model StockMovement {
+  id               String   @id @default(cuid())
+  ts               DateTime @default(now())
+  type             String   // COUNT_ADJ | RECEIPT | MOVE | SPLIT | MERGE | DISPATCH | WRITE_OFF
+  palletLineId     String?
+  productId        String?
+  containerOrderId String?
+  fromLocationId   String?
+  toLocationId     String?
+  qtyDelta         Int      @default(0)
+  refType          String?
+  refId            String?
+  userId           String?
+  reason           String   @default("")
+
+  palletLine   PalletLine? @relation(fields: [palletLineId], references: [id], onDelete: SetNull)
+  fromLocation Location?   @relation("MoveFromLocation", fields: [fromLocationId], references: [id], onDelete: SetNull)
+  toLocation   Location?   @relation("MoveToLocation", fields: [toLocationId], references: [id], onDelete: SetNull)
+  user         User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model CountSession {
+  id          String    @id @default(cuid())
+  warehouseId String
+  name        String
+  type        String    @default("FULL") // FULL | CYCLE | ZONE | RECOUNT
+  blind       Boolean   @default(false)
+  status      String    @default("ACTIVE") // DRAFT | ACTIVE | REVIEW | FINALIZED | CANCELLED
+  startedAt   DateTime?
+  finalizedAt DateTime?
+  createdById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  warehouse        Warehouse             @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  locationStatuses CountLocationStatus[]
+  entries          CountEntry[]
+}
+
+model CountLocationStatus {
+  id           String    @id @default(cuid())
+  sessionId    String
+  locationId   String
+  status       String    @default("PENDING") // PENDING | IN_PROGRESS | DONE | EMPTY | RECOUNT
+  lockedByName String?
+  lockedById   String?
+  lockedAt     DateTime?
+  doneById     String?
+  doneAt       DateTime?
+
+  session  CountSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  location Location     @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, locationId])
+}
+
+model CountEntry {
+  id            String    @id @default(cuid())
+  clientUuid    String    @unique
+  sessionId     String
+  locationId    String
+  palletId      String?
+  fgPalletNo    String?
+  lpn           String?
+  source        String    @default("SCAN") // SCAN | OCR | MANUAL
+  rawScansJson  String    @default("[]")
+  linesJson     String    @default("[]")
+  totalCartons  Int       @default(0)
+  ocrConfidence Float?
+  userId        String
+  createdAt     DateTime  @default(now())
+  voidedAt      DateTime?
+  voidReason    String?
+
+  session  CountSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  location Location     @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  pallet   Pallet?      @relation(fields: [palletId], references: [id], onDelete: SetNull)
+  user     User         @relation(fields: [userId], references: [id])
+}
+
+model SlotReservation {
+  id         String   @id @default(cuid())
+  locationId String
+  palletId   String
+  reservedBy String
+  expiresAt  DateTime
+  status     String   @default("ACTIVE") // ACTIVE | CONSUMED | EXPIRED | CANCELLED
+  createdAt  DateTime @default(now())
+
+  location Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  pallet   Pallet   @relation(fields: [palletId], references: [id], onDelete: Cascade)
+}
+
+model AllocationRule {
+  id          String  @id @default(cuid())
+  warehouseId String
+  rule        String  // SAME_COUNTRY_ZONE | SAME_CLIENT | SAME_CONTAINER | SAME_JOB | NEAR_RELATED | NEAR_BAY | FEFO
+  weight      Int
+  enabled     Boolean @default(true)
+
+  warehouse Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+
+  @@unique([warehouseId, rule])
+}
+
+model RearrangePlan {
+  id          String   @id @default(cuid())
+  warehouseId String
+  name        String
+  status      String   @default("DRAFT") // DRAFT | RELEASED | COMPLETED
+  statsJson   String   @default("{}")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  warehouse Warehouse  @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  tasks     MoveTask[]
+}
+
+model MoveTask {
+  id             String    @id @default(cuid())
+  planId         String
+  sequence       Int
+  kind           String    @default("MOVE_TO_ZONE") // SPLIT_MIXED | MOVE_TO_ZONE
+  palletId       String
+  fromLocationId String
+  toLocationId   String?
+  countryIso2    String?
+  status         String    @default("OPEN") // OPEN | IN_PROGRESS | DONE | SKIPPED
+  note           String    @default("")
+  estimatedMin   Int       @default(4)
+  completedAt    DateTime?
+
+  plan   RearrangePlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  pallet Pallet        @relation(fields: [palletId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  ts         DateTime @default(now())
+  userId     String?
+  action     String
+  entity     String
+  entityId   String
+  beforeJson String?
+  afterJson  String?
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
