@@ -38,16 +38,16 @@ Every screen is built for **warehouse clarity** — minimal learning curve (< 15
 ### Desktop 1 — Visual Warehouse Layout Designer (`D6`)
 ![Visual Warehouse Layout Designer](ui-mockups/01_layout_designer.jpg)
 - **Role:** Admin / Supervisor
-- **Purpose:** Draw the store manually (no location QR scanning). Drag floor blocks, racks, customizable unload/load bays, receiving/staging buffers, overflow areas, forklift paths, and pillars onto a scaled grid, configure rows × cols × stack levels, preview generated codes (`A-02-04`), validate, and publish a version.
+- **Purpose:** Draw the store manually (no location QR scanning). Drag floor blocks, racks, customizable bays (same bays for receiving & sending; add/remove any count), staging areas, overflow areas, forklift paths, and pillars onto a scaled grid, configure rows × cols × stack levels, preview generated codes (`A-02-04`), validate, and publish a version.
 - **HCI highlights:** Direct manipulation canvas with rulers and zoom; `Undo/Redo` and `Validate` before `Publish Layout` prevent accidental destructive edits; non-storage elements (bays, paths, pillars) are visually distinct from pallet slots.
 
 ---
 
-### Desktop 1B — Customizable Unload & Load Bays (`D6`)
-![Customizable Unload and Load Bays](ui-mockups/07_customizable_unload_bays.jpg)
+### Desktop 1B — Customizable Bays: Add / Remove Unified Receiving & Sending Bays (`D6`)
+![Customizable Receiving and Sending Bays](ui-mockups/07_customizable_bays.jpg)
 - **Role:** Admin / Supervisor
-- **Purpose:** Customize unload bays, load bays, and dual-purpose bays per warehouse because physical warehouse docks and layouts change over time.
-- **HCI highlights:** Drag bays onto **any wall** (North, South, East, West) with directional flow arrows (`→` inbound unload vs. `↑` outbound load); 3-way segmented control (`Unload | Load | Both`) applies Hick's Law for instant role switching; links visually to a dashed `RCV-1 (Inbound)` receiving buffer or `STG-1` staging lane, with live `Active / Maintenance / Blocked` status.
+- **Purpose:** Add or remove bays per warehouse as physical stores change — using **unified bays** where every bay handles both receiving (inbound) and sending (outbound).
+- **HCI highlights:** Single **`Bay (In / Out)`** tool keeps the palette uncluttered (Hick's Law); bidirectional arrows (`↕`) communicate unified receiving & sending instantly; prominent **`+ Add Bay`** at top-right and separated **`Remove Bay`** at the bottom (with live `"3 Active Bays in Store"` count) prevent accidental deletion while making bay count adjustments effortless.
 
 ---
 

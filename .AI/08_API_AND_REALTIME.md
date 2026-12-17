@@ -18,9 +18,10 @@ Base URL: `https://wms.<domain>/api/v1`. JSON. JWT bearer auth. All write calls 
 - `POST /layouts/:id/preview-codes` (numbering preview), `POST /layouts/:id/validate` (overlaps, duplicates, stock in removed slots)
 - `POST /layouts/:id/publish` (creates/retires `location` and `dock_bay` rows in one transaction), `POST /layouts/:id/discard`
 - `GET /warehouses/:id/map` (published geometry + slot states + live bay statuses, used by every map view)
-- `GET /warehouses/:id/bays` (all unload/load bays + current status/container)
-- `PATCH /bays/:id` (live operational changes without republishing layout: status `ACTIVE`/`MAINTENANCE`/`BLOCKED`, role override `UNLOAD`/`LOAD`/`BOTH`, linked buffer, active container)
+- `GET /warehouses/:id/bays` (all active bays + current status/activity/container)
+- `PATCH /bays/:id` (live operational changes without republishing layout: status `ACTIVE`/`MAINTENANCE`/`BLOCKED`, current activity `IDLE`/`RECEIVING`/`SENDING`, linked staging, active container)
 - `POST /bays/:id/assign-container` `{containerOrderId}` / `DELETE /bays/:id/assign-container`
+*(Adding or removing bays happens cleanly via the Layout Designer draft → `POST /layouts/:id/publish`, which creates/retires `dock_bay` rows automatically.)*
 - `GET/POST/PATCH /zones`, `POST /zones/:id/assign` `{locationIds | elementKeys}`
 - `GET /locations?warehouse=&zone=&status=&q=`, `PATCH /locations/:id` (block/unblock, capacity, rename)
 - `GET /locations/:code` (detail + current stock), `GET /locations/:id/next?direction=row` ("next slot" for counting)
@@ -66,7 +67,7 @@ Clients join rooms after auth: `session:{id}`, `warehouse:{id}`, `user:{id}`.
 | `task.assigned` | moveTask | Operator phone |
 | `layout.published` | warehouseId, version | All map views reload geometry |
 | `layout.draft.locked` | layoutId, user | Prevents two admins editing the same draft |
-| `bay.status.changed` | bayId, status, role, containerOrderId | Live warehouse map & dispatch boards |
+| `bay.status.changed` | bayId, status, activity, containerOrderId | Live warehouse map & dispatch boards |
 
 - Server publishes through a **Redis adapter**, so it scales to multiple API instances.
 - Dashboard clients apply **deltas**; on reconnect they re-fetch the summary (no stale state).

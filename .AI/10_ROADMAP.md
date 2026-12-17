@@ -23,11 +23,11 @@ flowchart LR
 ## Phase 1A – Layout Designer & master data (≈2–3 weeks)
 - [ ] Auth (username + PIN), roles.
 - [ ] Warehouses CRUD, background floor-plan upload and scaling.
-- [ ] **Canvas designer** (react-konva): floor blocks, racks, **customizable unload/load bays** (role Unload/Load/Both, wall/angle, width, access type, linked buffer), receiving/staging/overflow/quarantine, walls, pillars, paths, no-go areas; move/rotate/resize/duplicate, undo/redo, zoom/pan, snap.
+- [ ] **Canvas designer** (react-konva): floor blocks, racks, **customizable bays** (unified receiving & sending — add/remove bays per warehouse, place on any wall, resize, linked staging), staging/overflow/quarantine, walls, pillars, paths, no-go areas; move/rotate/resize/duplicate, undo/redo, zoom/pan, snap.
 - [ ] Slot auto-generation (rows × cols × levels) + numbering rules with preview.
 - [ ] Per-slot edit: block/unblock, rename, capacity.
 - [ ] Zones (logical) + zone painting.
-- [ ] Draft → validate → **publish** versions (location and `dock_bay` rows created/retired in one transaction) + live bay status/role toggle.
+- [ ] Draft → validate → **publish** versions (location and `dock_bay` rows created/retired in one transaction) + live bay status toggle.
 - [ ] Read-only live map component (shared by all later screens).
 - [ ] Signage sheet PDF (block/row/column numbers) and LPN sticker PDF.
 - [ ] Master data import (CSV/XLSX) for products, barcodes, clients, containers, jobs.
@@ -62,7 +62,7 @@ flowchart LR
 - [ ] Pick lists per container; pallet status RESERVED → STAGED → LOADED → DISPATCHED; dispatch deduction (from Loading System events or WMS dispatch scan).
 
 ## Phase 4 – Optimize (ongoing)
-- [ ] Putaway suggestion tuning (travel distance, unload/load bay proximity for incoming transfers and containers due soon).
+- [ ] Putaway suggestion tuning (travel distance, bay proximity for incoming transfers and containers due soon).
 - [ ] Best-before / FEFO alerts, expired-stock report (e.g., the 2023 B-Before cartons in the samples).
 - [ ] Cycle-count scheduling, accuracy KPIs.
 - [ ] Space utilization and aging analytics.

@@ -70,7 +70,7 @@ flowchart LR
 auth        – login (username/PIN), JWT, roles
 users       – users, devices
 masterdata  – products, barcodes, clients, countries, containers, jobs, lots
-layout      – warehouses, layout versions (draft/publish), layout elements (blocks, racks, customizable unload/load bays, buffers, paths), slot generation, zones, locations, dock bays
+layout      – warehouses, layout versions (draft/publish), layout elements (blocks, racks, customizable receiving/sending bays, staging, paths), slot generation, zones, locations, dock bays
 allocation  – rule-based slot suggestion, slot reservations
 pallets     – LPNs, pallet lines (mixed pallets)
 counting    – count sessions, assignments, entries, recount, variance, finalize

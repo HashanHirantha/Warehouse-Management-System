@@ -43,10 +43,10 @@ erDiagram
 |-------|---------|
 | `warehouse` | id, code (`FG1`), name, address, width_m, length_m, default_pallet_w_m, default_pallet_l_m, background_image_id, background_scale, is_active |
 | `layout_version` | id, warehouse_id, version_no, status (`DRAFT`/`PUBLISHED`/`ARCHIVED`), notes, created_by, published_by, published_at. **Only one `PUBLISHED` per warehouse** |
-| `layout_element` | id, layout_version_id, stable_key (survives versions), type (`FLOOR_BLOCK`/`RACK`/`RECEIVING`/`STAGING`/`OVERFLOW`/`QUARANTINE`/`DOCK_BAY`/`WALL`/`PILLAR`/`DOOR`/`PATH`/`WALKWAY`/`OFFICE`/`RESTRICTED`/`LABEL`), name/prefix (`A`, `UNLOAD-U1`), x, y, width, height, rotation (m), is_storage, config (jsonb: for storage = rows, cols, levels, slot_w, slot_l, gap, numbering; for `DOCK_BAY` = wall_edge, role, access_type, linked_buffer_key), style (jsonb: color) |
-| `dock_bay` | id (**permanent**), warehouse_id, element_stable_key, code (`UNLOAD-U1`, `LOAD-L1`), name, role (`UNLOAD`/`LOAD`/`BOTH`), access_type (`PRODUCTION_TRANSFER`/`TRUCK`/`CONTAINER_20FT`/`CONTAINER_40FT`/`RAMP`), wall_edge (`N`/`S`/`E`/`W`/`INTERIOR`), width_m, linked_buffer_element_key (nullable, e.g. `RCV-1`/`STG-1`), status (`ACTIVE`/`BUSY`/`MAINTENANCE`/`BLOCKED`/`RETIRED`), current_container_order_id (nullable), first_version, last_version |
+| `layout_element` | id, layout_version_id, stable_key (survives versions), type (`FLOOR_BLOCK`/`RACK`/`STAGING`/`OVERFLOW`/`QUARANTINE`/`DOCK_BAY`/`WALL`/`PILLAR`/`DOOR`/`PATH`/`WALKWAY`/`OFFICE`/`RESTRICTED`/`LABEL`), name/prefix (`A`, `BAY-1`), x, y, width, height, rotation (m), is_storage, config (jsonb: for storage = rows, cols, levels, slot_w, slot_l, gap, numbering; for `DOCK_BAY` = wall_edge, linked_staging_key), style (jsonb: color) |
+| `dock_bay` | id (**permanent**), warehouse_id, element_stable_key, code (`BAY-1`, `BAY-2`), name, wall_edge (`N`/`S`/`E`/`W`/`INTERIOR`), width_m, linked_staging_element_key (nullable, e.g. `STG-1`), status (`ACTIVE`/`BUSY`/`MAINTENANCE`/`BLOCKED`/`RETIRED`), current_activity (`IDLE`/`RECEIVING`/`SENDING`), current_container_order_id (nullable), first_version, last_version |
 | `zone` | id, warehouse_id, code, name, color, purpose (`COUNTRY`/`CLIENT`/`CONTAINER`/`GENERAL`/`QUARANTINE`), is_active. Zones are **logical tags**, not geometry |
-| `location` | id (**permanent**), warehouse_id, element_stable_key, zone_id (nullable), code (`A-02-04`, `A-02-04-2`, `RCV-1-01`), row, col, level, type (`NORMAL`/`RECEIVING`/`STAGING`/`OVERFLOW`/`QUARANTINE`/`DISPATCH`), capacity_pallets (default 1), max_stack, status (`ACTIVE`/`BLOCKED`/`RETIRED`), first_version, last_version |
+| `location` | id (**permanent**), warehouse_id, element_stable_key, zone_id (nullable), code (`A-02-04`, `A-02-04-2`, `STG-1-01`), row, col, level, type (`NORMAL`/`STAGING`/`OVERFLOW`/`QUARANTINE`/`DISPATCH`), capacity_pallets (default 1), max_stack, status (`ACTIVE`/`BLOCKED`/`RETIRED`), first_version, last_version |
 | `location_code_history` | location_id, old_code, new_code, changed_at, changed_by |
 | `slot_reservation` | id, location_id, pallet_id / move_task_id, reserved_by, expires_at, status. Unique active reservation per slot |
 
@@ -97,7 +97,7 @@ Geometry for drawing a slot = parent element geometry + row/col/level index, com
 ### Allocation settings
 | Table | Columns |
 |-------|---------|
-| `allocation_rule` | id, warehouse_id, rule (`SAME_COUNTRY_ZONE`/`SAME_CLIENT`/`SAME_CONTAINER`/`SAME_JOB`/`NEAR_RELATED`/`NEAR_LOAD_BAY`/`NEAR_UNLOAD_BAY`/`FEFO`), weight (int), enabled. Admin-editable scoring weights |
+| `allocation_rule` | id, warehouse_id, rule (`SAME_COUNTRY_ZONE`/`SAME_CLIENT`/`SAME_CONTAINER`/`SAME_JOB`/`NEAR_RELATED`/`NEAR_BAY`/`FEFO`), weight (int), enabled. Admin-editable scoring weights |
 
 ## 3. Pallet status lifecycle
 ```mermaid
@@ -127,4 +127,4 @@ Transitions only happen through an operation with validation. For example, a pal
 7. Changing the layout means editing a **draft** `layout_version` and then **publishing** it. Publishing is blocked if it would retire or remove a slot that still holds stock, or retire a `dock_bay` that currently has an active container/transfer docked. Bays, doors, paths, walls and other non-storage elements never generate locations.
 8. A slot can't be allocated to two pallets at once beyond its capacity. Use a DB transaction plus a unique active `slot_reservation`.
 9. Every move records the user, from-slot, to-slot and time (in `stock_movement`).
-10. Unload/load bays are fully customizable per warehouse (role `UNLOAD`/`LOAD`/`BOTH`, wall position, size, access type, linked receiving/staging buffer, and live operational status) and keep permanent IDs across layout versions.
+10. Bays are unified (every bay can be used for both **receiving** and **sending**), and the **bay count is changeable per warehouse** — admins can add or remove bays in the Layout Designer (moving/resizing/renaming keeps permanent IDs across layout versions).

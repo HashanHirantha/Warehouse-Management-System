@@ -80,19 +80,19 @@
 │ ▭ Floor  │        CANVAS (zoom / pan / snap)      │ Block A       │
 │   block  │   [background floor-plan image]        │ Rows: 6       │
 │ ▯ Rack   │   ▭▭▭▭▭▭   ▭▭▭▭▭▭                    │ Cols: 10      │
-│ ▢ Receive│   ▭▭▭▭▭▭   ▭▭▭▭▭▭                    │ Levels: 2     │
-│ ▢ Staging│  ════ path ════                       │ Slot 1.2×1.0m │
-│ ▢ Overflow│                                      │ Numbering:    │
-│ ⛟ Unload/│                                      │  A-RR-CC, L→R │
-│   LoadBay│                                      │ Zone: General │
-│ ─ Wall   │                                      │ Rotation: 0°  │
-│ ● Pillar │                                      │ 120 slots     │
-│ ═ Path   │                         [mini-map]   │ (or Bay props │
-│ ▧ No-go  │                                      │  when bay sel)│
+│ ⛟ Bay    │   ▭▭▭▭▭▭   ▭▭▭▭▭▭                    │ Levels: 2     │
+│  (In/Out)│  ════ path ════                       │ Slot 1.2×1.0m │
+│ ▢ Staging│                                       │ Numbering:    │
+│ ▢ Overflow│                                      │  A-RR-CC, L→R │
+│ ─ Wall   │                                       │ Zone: General │
+│ ● Pillar │                                       │ Rotation: 0°  │
+│ ═ Path   │                                       │ 120 slots     │
+│ ▧ No-go  │                         [mini-map]    │ (or Bay props │
+│          │                                       │  +Add/Remove) │
 └──────────┴──────────────────────────────────────────┴────────────────┘
 ```
 - Drag from the palette, then edit in the properties panel. Double-click a block to edit single slots (block/unblock, rename, capacity).
-- Selecting an **Unload / Load Bay** switches the right panel to **Bay Properties**: Bay Code, Role (`Unload` / `Load` / `Both`), Wall Edge / Angle, Width (m), Access Type (Production Forklift / Truck / 20ft / 40ft Container / Ramp), Linked Buffer (`RCV-1` / `STG-1`), and Status (`Active` / `Maintenance` / `Blocked`).
+- Selecting a **Bay** switches the right panel to **Bay Properties**: `+ Add Bay` / `Remove Bay` (changeable bay count per warehouse), Bay Code (`BAY-1`, `BAY-2`…), Unified Receiving & Sending indicator, Wall Edge / Angle, Width (m), Linked Staging (`STG-1`), and Status (`Active` / `Maintenance` / `Blocked`).
 - "Zone paint" mode: pick a zone colour and drag across slots.
 - Desktop only (mouse + keyboard). Phones get a read-only map.
 
