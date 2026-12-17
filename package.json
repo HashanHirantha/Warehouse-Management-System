@@ -1,0 +1,21 @@
+{
+  "name": "basilur-wms",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Basilur Tea Warehouse Management System — Node.js full-stack monorepo",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @basilur/api --filter @basilur/web dev",
+    "dev:api": "pnpm --filter @basilur/api dev",
+    "dev:web": "pnpm --filter @basilur/web dev",
+    "build": "pnpm --filter @basilur/shared build && pnpm --filter @basilur/api build && pnpm --filter @basilur/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @basilur/shared test && pnpm --filter @basilur/api test",
+    "db:push": "pnpm --filter @basilur/api db:push",
+    "db:seed": "pnpm --filter @basilur/api db:seed",
+    "db:setup": "pnpm db:push && pnpm db:seed"
+  }
+}
