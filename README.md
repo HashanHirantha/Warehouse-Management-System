@@ -6,11 +6,12 @@ Full-stack **Node.js + TypeScript** monorepo built for Basilur Tea Export (Pvt) 
 
 ```
 /
-├─ packages/shared/   # Shared Zod schemas, GS1 ITF-14 & QA/DOC/025 parsers, layout slot generator, smart allocation & country-wise rearrangement algorithms
-├─ apps/api/          # Node.js Express + TypeScript + Prisma ORM + Socket.IO real-time backend
-├─ apps/web/          # React 18 + Vite + TypeScript frontend with pure Global CSS Design System (src/styles/)
-├─ infra/             # On-prem Docker Compose (PostgreSQL, Redis, Caddy HTTPS for LAN camera scanning)
-└─ .AI/               # Complete architecture docs, sample carton/label photos & HCI UI mockups
+├─ packages/shared/       # Shared Zod schemas, GS1 ITF-14 & QA/DOC/025 parsers, layout slot generator, smart allocation & rearrangement algorithms
+├─ apps/api/              # Node.js Express + TypeScript + Prisma ORM + Socket.IO real-time backend (+ slim multi-stage Dockerfile)
+├─ apps/web/              # React 18 + Vite + TypeScript frontend with pure Global CSS Design System (+ tiny Nginx Alpine Dockerfile)
+├─ docker-compose.yml     # One-command Docker startup (api + web + persistent volume)
+├─ infra/                 # On-prem Factory LAN HTTPS overlay (Caddy internal TLS for mobile phone camera scanning)
+└─ .AI/                   # Complete architecture docs, sample carton/label photos & HCI UI mockups
 ```
 
 ## Key Features
@@ -20,21 +21,47 @@ Full-stack **Node.js + TypeScript** monorepo built for Basilur Tea Export (Pvt) 
 - **Country-Wise Re-Arrangement Planner** — Side-by-side **Before (Mixed) → After (Country-Wise)** floor map comparison, mixed-pallet split-first tasks, and executable forklift move queue.
 - **Mobile Floor Counter PWA Mode** — Glove-friendly 4-tile home, visual map slot picker + Row/Col quick picker + `Next Slot`, `@zxing/browser` camera & laser-wedge barcode scanner, Finish Good label OCR parser, giant `− / +` quantity stepper, mixed-pallet support, and offline sync outbox.
 
-## Quick Start (Local Node.js)
+---
+
+## Run with Docker (Recommended — Zero Local `node_modules`)
+
+From the project root (`e:\Warehouse Management System`):
 
 ```bash
-pnpm install
-pnpm db:setup
-pnpm dev
+docker compose up --build
 ```
 
-- **Frontend:** `http://localhost:5173`
-- **Backend API:** `http://localhost:4000`
+What happens automatically on startup:
+1. Builds slim multi-stage Node.js API (`apps/api/Dockerfile`) and tiny ~50 MB Nginx React frontend (`apps/web/Dockerfile`).
+2. Syncs the Prisma database schema into the persistent Docker volume (`basilur_wms_data:/data/basilur-wms.db`).
+3. Runs the idempotent seed script on first boot (2 warehouses, 3 unified bays, real Basilur SKUs/ITF-14 barcodes, containers, 25 pallets, and active stock count).
+4. Starts both containers with healthchecks and WebSocket reverse proxying.
+
+- **Web App:** `http://localhost:5173`
+- **API Health:** `http://localhost:4000/api/v1/health`
 - **Demo Accounts (PIN `1234`):** `admin` (S. Perera), `supervisor` (N. Silva), `kamal` (Counter), `viewer` (Loading Team)
 
-## Tests & Build
-
+### Stop / Reset Containers
 ```bash
-pnpm test
-pnpm build
+docker compose down        # stop containers (keeps database data)
+docker compose down -v     # stop containers AND reset database volume
 ```
+
+### Factory LAN HTTPS (for Mobile Camera Scanning)
+```bash
+docker compose -f docker-compose.yml -f infra/docker-compose.yml up --build -d
+```
+
+---
+
+## Important Windows Tip (Keep Drive `C:` Free!)
+
+On Windows, Docker Desktop defaults to storing images and volumes inside WSL2 on `C:\Users\<user>\AppData\Local\Docker\wsl`. Before running `docker compose up --build`:
+1. Open **Docker Desktop → Settings → Resources → Advanced → Disk image location**.
+2. Change it to a folder on your larger drive (for example, `E:\DockerData`) and click **Apply & Restart**.
+3. Optionally clear leftover package/build caches if needed:
+   ```powershell
+   pnpm store prune
+   npm cache clean --force
+   docker builder prune -f
+   ```

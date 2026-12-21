@@ -1,34 +1,23 @@
+# On-premises Factory LAN Stack (adds Caddy Internal HTTPS for Mobile Camera Scanning)
+# Run from project root:
+#   docker compose -f docker-compose.yml -f infra/docker-compose.yml up --build -d
+
 services:
-  postgres:
-    image: postgres:16-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: basilur
-      POSTGRES_PASSWORD: basilur_change_me
-      POSTGRES_DB: basilur_wms
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
-
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    ports:
-      - "6379:6379"
-
   caddy:
     image: caddy:2-alpine
+    container_name: basilur-wms-caddy
     restart: unless-stopped
+    depends_on:
+      - web
+      - api
     ports:
       - "80:80"
       - "443:443"
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
 
 volumes:
-  pgdata:
   caddy_data:
   caddy_config:

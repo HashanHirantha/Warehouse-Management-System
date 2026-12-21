@@ -1,0 +1,32 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: basilur-wms-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      JWT_SECRET: ${JWT_SECRET:-basilur-wms-docker-secret-change-me}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+      DATABASE_URL: file:/data/basilur-wms.db
+    volumes:
+      - basilur_wms_data:/data
+    ports:
+      - "4000:4000"
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: basilur-wms-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "5173:80"
+
+volumes:
+  basilur_wms_data:
