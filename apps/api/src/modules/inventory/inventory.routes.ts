@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { movePalletSchema, REALTIME_EVENTS, splitPalletSchema } from '@basilur/shared';
 import { prisma } from '../../db/prisma.js';
+import { generateNextLpn } from '../../db/lpn.js';
 import { requireAuth } from '../../middleware/auth.js';
 import { AppError, asyncHandler, param } from '../../middleware/errorHandler.js';
 import { emitRealtime } from '../../realtime/socket.js';
@@ -159,8 +160,7 @@ inventoryRouter.post(
       throw new AppError(400, 'Split quantity exceeds line quantity', 'INVALID_QTY');
     }
 
-    const count = await prisma.pallet.count();
-    const newLpn = body.targetLpn?.trim() || `P-${String(100 + count + 1).padStart(6, '0')}`;
+    const newLpn = body.targetLpn?.trim() || (await generateNextLpn(prisma));
     const destLocId = body.targetLocationId ?? pallet.locationId;
 
     const result = await prisma.$transaction(async (tx) => {

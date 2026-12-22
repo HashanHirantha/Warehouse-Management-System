@@ -7,6 +7,7 @@ import {
   updateCountLocationStatusSchema,
 } from '@basilur/shared';
 import { prisma } from '../../db/prisma.js';
+import { generateNextLpn } from '../../db/lpn.js';
 import { requireAuth, requireRole } from '../../middleware/auth.js';
 import { AppError, asyncHandler, param } from '../../middleware/errorHandler.js';
 import { emitRealtime } from '../../realtime/socket.js';
@@ -14,8 +15,7 @@ import { emitRealtime } from '../../realtime/socket.js';
 export const countingRouter = Router();
 
 async function nextPalletLpn(): Promise<string> {
-  const count = await prisma.pallet.count();
-  return `P-${String(100 + count + 1).padStart(6, '0')}`;
+  return generateNextLpn(prisma);
 }
 
 countingRouter.get(

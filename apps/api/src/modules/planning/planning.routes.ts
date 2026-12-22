@@ -13,6 +13,7 @@ import {
   type RearrangeSlotInput,
 } from '@basilur/shared';
 import { prisma } from '../../db/prisma.js';
+import { generateNextLpn } from '../../db/lpn.js';
 import { requireAuth, requireRole } from '../../middleware/auth.js';
 import { AppError, asyncHandler, param } from '../../middleware/errorHandler.js';
 import { emitRealtime } from '../../realtime/socket.js';
@@ -426,8 +427,7 @@ planningRouter.post(
       const totalCartons = body.lines.reduce((s, l) => s + l.qtyCartons, 0);
       const distinctConts = new Set(body.lines.map((l) => l.containerOrderId).filter(Boolean));
       const isMixed = distinctConts.size > 1 || body.lines.length > 1;
-      const count = await prisma.pallet.count();
-      const lpn = body.lpn?.trim() || `P-${String(100 + count + 1).padStart(6, '0')}`;
+      const lpn = body.lpn?.trim() || (await generateNextLpn(prisma));
 
       const pallet = await prisma.$transaction(async (tx) => {
         const pal = await tx.pallet.create({
@@ -862,10 +862,8 @@ planningRouter.post(
       } else if (task.kind === 'SPLIT_MIXED' && task.pallet.lines.length > 1) {
         // Automatically split secondary lines into clean new pallets
         const [, ...extraLines] = task.pallet.lines;
-        let palletCount = await tx.pallet.count();
         for (const extra of extraLines) {
-          palletCount++;
-          const newLpn = `P-${String(100 + palletCount).padStart(6, '0')}`;
+          const newLpn = await generateNextLpn(tx);
           const newPal = await tx.pallet.create({
             data: {
               lpn: newLpn,
