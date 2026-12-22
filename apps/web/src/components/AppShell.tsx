@@ -7,6 +7,7 @@ import {
   Leaf,
   LogOut,
   MapPin,
+  PackagePlus,
   PenTool,
   Smartphone,
   Warehouse,
@@ -40,6 +41,13 @@ export const AppShell: React.FC = () => {
           <NavLink to="/find" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
             <MapPin size={18} />
             <span>Find Stock</span>
+          </NavLink>
+          <NavLink
+            to="/allocate"
+            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+          >
+            <PackagePlus size={18} />
+            <span>Instant Allocate</span>
           </NavLink>
           <NavLink
             to="/rearrange"

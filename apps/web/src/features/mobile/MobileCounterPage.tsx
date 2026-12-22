@@ -533,11 +533,11 @@ export const MobileCounterPage: React.FC = () => {
               <button
                 type="button"
                 className="mobile-tile"
-                onClick={() => navigate('/find')}
+                onClick={() => navigate('/allocate')}
               >
                 <PackagePlus size={34} color="var(--color-brand-primary)" />
                 <span className="mobile-tile-title">Putaway</span>
-                <span className="mobile-tile-sub text-muted">Smart slot suggest</span>
+                <span className="mobile-tile-sub text-muted">Instant area allocate</span>
               </button>
             </div>
 

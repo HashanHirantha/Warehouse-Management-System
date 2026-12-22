@@ -182,7 +182,47 @@ export const createUserSchema = z.object({
   role: z.enum(USER_ROLES).default('COUNTER'),
 });
 
+export const createInstantAreaSchema = z.object({
+  mode: z.enum(['BLOCK_IN_WAREHOUSE', 'NEW_WAREHOUSE']),
+  warehouseId: z.string().optional(),
+  // When creating a brand-new external store/area
+  warehouseCode: z.string().trim().min(2).max(16).toUpperCase().optional(),
+  warehouseName: z.string().trim().min(2).max(80).optional(),
+  bayCount: z.number().int().min(0).max(12).default(1),
+  // Grid definition for the instant area
+  areaName: z.string().trim().min(2).max(60),
+  prefix: z.string().trim().min(1).max(12).toUpperCase(),
+  areaType: z.enum(['OVERFLOW', 'FLOOR_BLOCK', 'RACK', 'STAGING', 'QUARANTINE']).default('OVERFLOW'),
+  rows: z.number().int().min(1).max(30).default(3),
+  cols: z.number().int().min(1).max(30).default(5),
+  levels: z.number().int().min(1).max(6).default(1),
+  countryIso2: z.string().length(2).toUpperCase().nullable().optional(),
+});
+
+export const instantAllocateStockSchema = z.discriminatedUnion('mode', [
+  z.object({
+    mode: z.literal('NEW_PALLET'),
+    targetWarehouseId: z.string().min(1),
+    targetElementKey: z.string().optional(),
+    targetLocationId: z.string().optional(),
+    lpn: z.string().trim().max(32).optional(),
+    fgPalletNo: z.string().trim().max(32).nullable().optional(),
+    reason: z.string().trim().max(200).optional(),
+    lines: z.array(countEntryLineSchema).min(1),
+  }),
+  z.object({
+    mode: z.literal('EXISTING_PALLETS'),
+    targetWarehouseId: z.string().min(1),
+    targetElementKey: z.string().optional(),
+    targetLocationIds: z.array(z.string()).optional(),
+    palletIds: z.array(z.string().min(1)).min(1),
+    reason: z.string().trim().max(200).optional(),
+  }),
+]);
+
 export type LayoutElementInput = z.infer<typeof layoutElementInputSchema>;
 export type ElementConfig = z.infer<typeof elementConfigSchema>;
 export type NumberingConfig = z.infer<typeof numberingConfigSchema>;
 export type CreateCountEntryInput = z.infer<typeof createCountEntrySchema>;
+export type CreateInstantAreaInput = z.infer<typeof createInstantAreaSchema>;
+export type InstantAllocateStockInput = z.infer<typeof instantAllocateStockSchema>;

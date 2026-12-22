@@ -9,6 +9,7 @@ import { FindStockPage } from './features/find-stock/FindStockPage';
 import { RearrangePlannerPage } from './features/rearrange/RearrangePlannerPage';
 import { MasterDataPage } from './features/masterdata/MasterDataPage';
 import { MobileCounterPage } from './features/mobile/MobileCounterPage';
+import { InstantAllocationPage } from './features/instant-allocation/InstantAllocationPage';
 
 const AppRoutes: React.FC = () => {
   const { user, authLoading } = useApp();
@@ -31,6 +32,7 @@ const AppRoutes: React.FC = () => {
         <Route path="/" element={<LiveDashboardPage />} />
         <Route path="/designer" element={<LayoutDesignerPage />} />
         <Route path="/find" element={<FindStockPage />} />
+        <Route path="/allocate" element={<InstantAllocationPage />} />
         <Route path="/rearrange" element={<RearrangePlannerPage />} />
         <Route path="/masterdata" element={<MasterDataPage />} />
         <Route path="/mobile" element={<MobileCounterPage />} />
