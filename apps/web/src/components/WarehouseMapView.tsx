@@ -106,23 +106,31 @@ function getSlotFill(
   if (isSelected) return { fill: '#2563EB', stroke: '#1E40AF' };
   if (isHighlighted) return { fill: '#2563EB', stroke: '#1D4ED8' };
 
+  // Special non-count buffer zones (Staging / Quarantine) keep distinct calm tints when empty
+  if (loc.pallets.length === 0 && loc.type === 'STAGING' && mode !== 'OCCUPANCY') {
+    return { fill: '#FEF3C7', stroke: '#FCD34D' };
+  }
+  if (loc.pallets.length === 0 && loc.type === 'QUARANTINE' && mode !== 'OCCUPANCY') {
+    return { fill: '#FEE2E2', stroke: '#FCA5A5' };
+  }
+
   if (mode === 'COUNT') {
     switch (loc.countStatus) {
       case 'DONE':
         return { fill: '#10B981', stroke: '#059669' };
       case 'EMPTY':
-        return { fill: '#A7F3D0', stroke: '#34D399' };
+        return { fill: '#ECFDF5', stroke: '#6EE7B7' };
       case 'IN_PROGRESS':
-        return { fill: '#3B82F6', stroke: '#1D4ED8' };
+        return { fill: '#2563EB', stroke: '#1D4ED8' };
       case 'RECOUNT':
         return { fill: '#F59E0B', stroke: '#D97706' };
       default:
-        return { fill: '#E2E8F0', stroke: '#CBD5E1' };
+        return { fill: '#F1F5F9', stroke: '#CBD5E1' };
     }
   }
 
   if (mode === 'EXPIRY') {
-    if (loc.pallets.length === 0) return { fill: '#F1F5F9', stroke: '#CBD5E1' };
+    if (loc.pallets.length === 0) return { fill: '#F8FAFC', stroke: '#CBD5E1' };
     if (loc.expiryState === 'EXPIRED') return { fill: '#EF4444', stroke: '#B91C1C' };
     if (loc.expiryState === 'SOON') return { fill: '#F59E0B', stroke: '#B45309' };
     return { fill: '#DCFCE7', stroke: '#86EFAC' };
@@ -140,7 +148,7 @@ function getSlotFill(
   }
 
   // COUNTRY mode (default for Find Stock)
-  if (loc.pallets.length === 0) return { fill: '#F1F5F9', stroke: '#CBD5E1' };
+  if (loc.pallets.length === 0) return { fill: '#F8FAFC', stroke: '#CBD5E1' };
   if (loc.isMixed) return { fill: '#FEF3C7', stroke: '#D97706', pattern: true };
   const cInfo = loc.primaryCountryIso2 ? COUNTRY_COLORS[loc.primaryCountryIso2] : null;
   if (cInfo) return { fill: cInfo.bg, stroke: cInfo.color };
@@ -169,24 +177,34 @@ export const WarehouseMapView: React.FC<WarehouseMapViewProps> = ({
 
   const bayByKey = new Map(bays.map((b) => [b.elementStableKey, b]));
 
-  let minX = 0;
-  let minY = 0;
-  let vbW = widthM * SCALE;
-  let vbH = lengthM * SCALE;
+  let minX = -8;
+  let minY = -8;
+  let vbW = widthM * SCALE + 16;
+  let vbH = lengthM * SCALE + 16;
 
   if (filterElementKey && visibleElements[0]) {
     const el = visibleElements[0];
     minX = (el.x - 1.2) * SCALE;
-    minY = (el.y - 1.4) * SCALE;
+    minY = (el.y - 1.5) * SCALE;
     vbW = (el.width + 2.4) * SCALE;
-    vbH = (el.height + 2.4) * SCALE;
+    vbH = (el.height + 2.6) * SCALE;
   }
+
+  // Separate non-bay elements from bays so bays sit cleanly on top of the outer wall border
+  const nonBayElements = visibleElements.filter((e) => e.type !== 'DOCK_BAY');
+  const bayElements = visibleElements.filter((e) => e.type === 'DOCK_BAY');
+
+  // Collect active counter floating tags to render on the VERY TOP SVG layer (never clipped by next row!)
+  const floatingCounterBadges =
+    colorMode === 'COUNT'
+      ? visibleLocations.filter((loc) => Boolean(loc.lockedByName) && loc.status !== 'BLOCKED')
+      : [];
 
   return (
     <div className="map-container">
       <svg
         viewBox={`${minX} ${minY} ${vbW} ${vbH}`}
-        style={{ width: '100%', height: 'auto', maxHeight: compact ? 320 : 540, display: 'block' }}
+        style={{ width: '100%', height: 'auto', maxHeight: compact ? 330 : 560, display: 'block' }}
         role="img"
         aria-label="Interactive Warehouse Floor Map"
       >
@@ -201,24 +219,27 @@ export const WarehouseMapView: React.FC<WarehouseMapViewProps> = ({
             <rect width="6" height="6" fill="#FEF3C7" />
             <line x1="0" y1="0" x2="0" y2="6" stroke="#D97706" strokeWidth="2" />
           </pattern>
+          <filter id="badge-shadow" x="-20%" y="-20%" width="140%" height="150%">
+            <feDropShadow dx="0" dy="1" stdDeviation="1.5" floodColor="#0F172A" floodOpacity="0.16" />
+          </filter>
         </defs>
 
-        {/* Outer warehouse floor boundary */}
+        {/* Layer 1: Outer warehouse floor boundary */}
         {!filterElementKey && (
           <rect
-            x={8}
-            y={8}
-            width={widthM * SCALE - 16}
-            height={lengthM * SCALE - 16}
-            rx={10}
+            x={16}
+            y={16}
+            width={widthM * SCALE - 32}
+            height={lengthM * SCALE - 32}
+            rx={12}
             fill="#FFFFFF"
             stroke="#CBD5E1"
             strokeWidth={2}
           />
         )}
 
-        {/* Non-storage structures & element containers */}
-        {visibleElements.map((el) => {
+        {/* Layer 2: Forklift paths, obstacles & storage block frames */}
+        {nonBayElements.map((el) => {
           const x = el.x * SCALE;
           const y = el.y * SCALE;
           const w = el.width * SCALE;
@@ -252,31 +273,6 @@ export const WarehouseMapView: React.FC<WarehouseMapViewProps> = ({
             );
           }
 
-          if (el.type === 'DOCK_BAY') {
-            const bay = bayByKey.get(el.stableKey);
-            const isBusy = bay?.status === 'BUSY';
-            const isMaint = bay?.status === 'MAINTENANCE' || bay?.status === 'BLOCKED';
-            const fill = isMaint ? '#FEE2E2' : isBusy ? '#DBEAFE' : '#E9F5EE';
-            const stroke = isMaint ? '#DC2626' : isBusy ? '#2563EB' : '#1B5E3A';
-            const isVertical = h > w;
-            return (
-              <g key={el.stableKey}>
-                <rect x={x} y={y} width={w} height={h} rx={6} fill={fill} stroke={stroke} strokeWidth={1.8} />
-                <text
-                  x={x + w / 2}
-                  y={y + h / 2 + 4}
-                  textAnchor="middle"
-                  fontSize={10.5}
-                  fontWeight={700}
-                  fill={stroke}
-                  transform={isVertical ? `rotate(-90 ${x + w / 2} ${y + h / 2})` : undefined}
-                >
-                  {bay?.code ?? el.name} ↕ {bay?.currentContainerOrder ? `(${bay.currentContainerOrder.contNo})` : ''}
-                </text>
-              </g>
-            );
-          }
-
           if (el.type === 'PILLAR' || el.type === 'RESTRICTED' || el.type === 'OFFICE') {
             return (
               <g key={el.stableKey}>
@@ -295,7 +291,7 @@ export const WarehouseMapView: React.FC<WarehouseMapViewProps> = ({
             );
           }
 
-          // Storage block outer container frame
+          // Storage block outer container frame (compact 18px header strip so it never clips neighbors)
           const frameStroke =
             el.type === 'STAGING'
               ? '#F59E0B'
@@ -309,28 +305,77 @@ export const WarehouseMapView: React.FC<WarehouseMapViewProps> = ({
               ? '#FFFBEB'
               : el.type === 'OVERFLOW'
                 ? '#FFF7ED'
-                : '#F8FAFC';
+                : el.type === 'QUARANTINE'
+                  ? '#FEF2F2'
+                  : '#F8FAFC';
 
           return (
             <g key={el.stableKey}>
               <rect
                 x={x - 5}
-                y={y - 20}
+                y={y - 18}
                 width={w + 10}
-                height={h + 26}
+                height={h + 23}
                 rx={8}
                 fill={frameFill}
                 stroke={frameStroke}
                 strokeWidth={1.4}
               />
-              <text x={x} y={y - 6} fontSize={11} fontWeight={700} fill="#334155">
+              <text x={x + 1} y={y - 5} fontSize={10.5} fontWeight={700} fill="#334155">
                 {el.name}
               </text>
             </g>
           );
         })}
 
-        {/* Individual Pallet Slot Cells */}
+        {/* Layer 3: Unified Receiving & Sending Bays (clean code only — never crammed with container codes!) */}
+        {bayElements.map((el) => {
+          const x = el.x * SCALE;
+          const y = el.y * SCALE;
+          const w = el.width * SCALE;
+          const h = el.height * SCALE;
+          const bay = bayByKey.get(el.stableKey);
+          const isMaint = bay?.status === 'MAINTENANCE' || bay?.status === 'BLOCKED';
+          const isBusy = bay?.status === 'BUSY';
+          const fill = isMaint ? '#FEE2E2' : isBusy ? '#DBEAFE' : '#E9F5EE';
+          const stroke = isMaint ? '#DC2626' : isBusy ? '#2563EB' : '#1B5E3A';
+          const isVertical = h > w;
+          const label = `${bay?.code ?? el.prefix ?? el.name} ↕`;
+
+          return (
+            <g key={el.stableKey}>
+              <title>
+                {label} · Unified Receiving & Sending · Status: {bay?.status ?? 'ACTIVE'}
+                {bay?.currentContainerOrder
+                  ? ` · Active container: ${bay.currentContainerOrder.contNo}`
+                  : ''}
+              </title>
+              <rect
+                x={x}
+                y={y}
+                width={w}
+                height={h}
+                rx={6}
+                fill={fill}
+                stroke={stroke}
+                strokeWidth={1.8}
+              />
+              <text
+                x={x + w / 2}
+                y={y + h / 2 + 4}
+                textAnchor="middle"
+                fontSize={11}
+                fontWeight={700}
+                fill={stroke}
+                transform={isVertical ? `rotate(-90 ${x + w / 2} ${y + h / 2})` : undefined}
+              >
+                {label}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* Layer 4: Individual Pallet Slot Cells */}
         {visibleLocations.map((loc) => {
           const x = loc.x * SCALE + 2;
           const y = loc.y * SCALE + 2;
@@ -380,7 +425,7 @@ export const WarehouseMapView: React.FC<WarehouseMapViewProps> = ({
                 <circle cx={x + w / 2} cy={y + h / 2} r={4.5} fill="#FFFFFF" />
               )}
 
-              {/* Selected label */}
+              {/* Selected or zoomed block cell label */}
               {(isSelected || (filterElementKey && w >= 24)) && loc.status !== 'BLOCKED' && (
                 <text
                   x={x + w / 2}
@@ -393,32 +438,38 @@ export const WarehouseMapView: React.FC<WarehouseMapViewProps> = ({
                   {filterElementKey ? loc.code.split('-').slice(1).join('-') : loc.code}
                 </text>
               )}
+            </g>
+          );
+        })}
 
-              {/* Live counter badge in COUNT mode */}
-              {colorMode === 'COUNT' && loc.lockedByName && (
-                <g>
-                  <rect
-                    x={x - 6}
-                    y={y + h - 4}
-                    width={Math.max(44, loc.lockedByName.length * 6.5 + 10)}
-                    height={16}
-                    rx={8}
-                    fill="#FFFFFF"
-                    stroke="#2563EB"
-                    strokeWidth={1.2}
-                  />
-                  <text
-                    x={x + 16}
-                    y={y + h + 7}
-                    textAnchor="middle"
-                    fontSize={9}
-                    fontWeight={700}
-                    fill="#1D4ED8"
-                  >
-                    {loc.lockedByName}
-                  </text>
-                </g>
-              )}
+        {/* Layer 5 (ALWAYS ON TOP): Floating Active Counter Badges — never clipped by lower rows! */}
+        {floatingCounterBadges.map((loc) => {
+          const cx = loc.x * SCALE + (loc.w * SCALE) / 2;
+          const cy = loc.y * SCALE + loc.h * SCALE + 2;
+          const name = loc.lockedByName!;
+          const pillW = Math.max(46, name.length * 6.8 + 14);
+          return (
+            <g key={`badge-${loc.id}`} filter="url(#badge-shadow)" style={{ pointerEvents: 'none' }}>
+              <rect
+                x={cx - pillW / 2}
+                y={cy - 2}
+                width={pillW}
+                height={18}
+                rx={9}
+                fill="#FFFFFF"
+                stroke="#2563EB"
+                strokeWidth={1.4}
+              />
+              <text
+                x={cx}
+                y={cy + 10.5}
+                textAnchor="middle"
+                fontSize={9.5}
+                fontWeight={700}
+                fill="#1D4ED8"
+              >
+                {name}
+              </text>
             </g>
           );
         })}

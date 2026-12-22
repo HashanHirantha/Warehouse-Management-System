@@ -509,6 +509,18 @@ export const LayoutDesignerPage: React.FC = () => {
               viewBox={`0 0 ${whW * CANVAS_SCALE} ${whH * CANVAS_SCALE}`}
               style={{ display: 'block', userSelect: 'none' }}
             >
+              {/* Subtle architectural outer wall inside canvas */}
+              <rect
+                x={16}
+                y={16}
+                width={whW * CANVAS_SCALE - 32}
+                height={whH * CANVAS_SCALE - 32}
+                rx={10}
+                fill="none"
+                stroke="#CBD5E1"
+                strokeWidth={1.5}
+              />
+
               {/* Ruler ticks */}
               {Array.from({ length: Math.floor(whW / 2) + 1 }).map((_, idx) => (
                 <text

@@ -274,15 +274,21 @@ export const LiveDashboardPage: React.FC = () => {
                   Done
                 </span>
                 <span>
-                  <i className="legend-swatch" style={{ background: '#A7F3D0' }} />
+                  <i
+                    className="legend-swatch"
+                    style={{ background: '#ECFDF5', border: '1px solid #6EE7B7' }}
+                  />
                   Empty
                 </span>
                 <span>
-                  <i className="legend-swatch" style={{ background: '#3B82F6' }} />
+                  <i className="legend-swatch" style={{ background: '#2563EB' }} />
                   Counting
                 </span>
                 <span>
-                  <i className="legend-swatch" style={{ background: '#E2E8F0' }} />
+                  <i
+                    className="legend-swatch"
+                    style={{ background: '#F1F5F9', border: '1px solid #CBD5E1' }}
+                  />
                   Pending
                 </span>
                 <span>
